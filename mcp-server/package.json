@@ -1,0 +1,22 @@
+{
+  "name": "labaloop-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LabaLoop MCP server (Node.js + TypeScript)",
+  "type": "module",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.9.3"
+  }
+}

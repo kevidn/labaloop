@@ -1,0 +1,13 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pandas==2.2.3
+google-adk==0.3.0
+# NOTE: SRS 4.3 pins google-genai==1.0.0, but google-adk==0.3.0 requires >=1.11.0.
+google-genai>=1.11.0,<2.0.0
+# NOTE: google-adk==0.3.0 imports `deprecated` without declaring it as a dependency.
+deprecated==3.0.1
+python-dotenv==1.0.1
+httpx==0.28.1
+psycopg2-binary==2.9.10
+pydantic==2.10.4

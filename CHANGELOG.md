@@ -8,6 +8,13 @@ See `VERSIONING.md` for the release rules.
 
 ## [Unreleased]
 
+### Added
+
+- Project scaffolding in `frontend/` (Next.js 15 App Router, React 19, TypeScript,
+  Tailwind CSS 3.4, ESLint), `backend/` (Python virtual environment with pinned
+  FastAPI/ADK dependencies), and `mcp-server/` (Node.js + TypeScript with MCP SDK
+  and `pg`).
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
