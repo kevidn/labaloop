@@ -5,8 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Activity,
-  Cpu,
-  Database,
   Globe,
   LayoutDashboard,
   Menu,
@@ -14,8 +12,6 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-
-import { fetchHealth, type HealthStatus } from "@/lib/api";
 
 const MAIN_NAV_ITEMS = [
   { href: "/", label: "Dasbor Audit", icon: LayoutDashboard },
@@ -29,38 +25,11 @@ const SECONDARY_NAV_ITEMS = [
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [healthError, setHealthError] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    let active = true;
-    async function loadHealth() {
-      try {
-        const data = await fetchHealth();
-        if (!active) return;
-        setHealth(data);
-        setHealthError(false);
-      } catch {
-        if (!active) return;
-        setHealth(null);
-        setHealthError(true);
-      }
-    }
-    loadHealth();
-    const timer = setInterval(loadHealth, 30000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, []);
-
-  const databaseOk = health?.database === "connected";
-  const mcpOk = health?.mcp_server === "ready";
 
   return (
     <>
@@ -164,80 +133,7 @@ export default function Sidebar() {
             })}
           </div>
         </nav>
-
-        <div className="space-y-2.5 border-t border-slate-100 px-4 py-4">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-            Status Sistem
-          </p>
-          <StatusRow
-            icon={<Database className="h-4 w-4" aria-hidden />}
-            label="Basis Data"
-            value={
-              healthError
-                ? "Gagal terhubung"
-                : health
-                  ? databaseOk
-                    ? "Terhubung"
-                    : "Terputus"
-                  : "Memeriksa…"
-            }
-            tone={healthError || (health && !databaseOk) ? "red" : databaseOk ? "green" : "slate"}
-          />
-          <StatusRow
-            icon={<Cpu className="h-4 w-4" aria-hidden />}
-            label="Agen AI & MCP"
-            value={
-              healthError
-                ? "Gagal terhubung"
-                : health
-                  ? mcpOk
-                    ? "Siap"
-                    : "Belum siap"
-                  : "Memeriksa…"
-            }
-            tone={healthError || (health && !mcpOk) ? "amber" : mcpOk ? "green" : "slate"}
-          />
-          <p className="pt-1 text-[10px] text-slate-400">Data sintetis · v0.1.0</p>
-        </div>
       </aside>
     </>
-  );
-}
-
-function StatusRow({
-  icon,
-  label,
-  value,
-  tone,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  tone: "green" | "red" | "amber" | "slate";
-}) {
-  const toneClass = {
-    green: "text-emerald-700",
-    red: "text-rose-700",
-    amber: "text-amber-700",
-    slate: "text-slate-500",
-  }[tone];
-  const dotClass = {
-    green: "bg-emerald-500",
-    red: "bg-rose-500",
-    amber: "bg-amber-500",
-    slate: "bg-slate-300",
-  }[tone];
-
-  return (
-    <div className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
-      <span className="text-slate-500">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-medium text-slate-500">{label}</p>
-        <p className={`flex items-center gap-1.5 text-xs font-semibold ${toneClass}`}>
-          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} aria-hidden />
-          {value}
-        </p>
-      </div>
-    </div>
   );
 }
