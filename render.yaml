@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: labaloop-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URI
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: SANDBOX_WEBHOOK_URL
+        sync: false
+      - key: LIVE_TEAM_WEBHOOK_URL
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
