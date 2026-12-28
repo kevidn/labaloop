@@ -10,10 +10,27 @@ See `VERSIONING.md` for the release rules.
 
 ### Added
 
-- Project scaffolding in `frontend/` (Next.js 15 App Router, React 19, TypeScript,
-  Tailwind CSS 3.4, ESLint), `backend/` (Python virtual environment with pinned
-  FastAPI/ADK dependencies), and `mcp-server/` (Node.js + TypeScript with MCP SDK
-  and `pg`).
+- Backend API (FastAPI): deterministic settlement audit (`POST /api/v1/audit/run`),
+  dashboard summary, master products + discount simulation, HITL proposals
+  (approve / edit-and-approve / reject), append-only audit trail, dual webhook
+  dispatcher (dispute + live guardrail), and Internal Web editor + public feed.
+- PostgreSQL schema + synthetic seed (`backend/db/schema.sql`, `backend/init_db.py`).
+- Google ADK + MCP runner wrapper with 20s timeout, structured agent trace, and
+  deterministic fallback proposals so the closed loop works even when the LLM or
+  MCP server is unavailable.
+- Backend tests (`backend/tests/`) covering calculator formulas and API flows.
+- Frontend PWA pages: `/` Dasbor Audit, `/hitl` Approval Center, `/logs` Audit
+  Trail, `/internal-web` Editor Web Internal, plus manifest + service worker.
+- Deployment assets: `backend/Dockerfile`, `render.yaml`, `.dockerignore`.
+
+### Changed
+
+- Root `.env.example` now documents optional `TELEGRAM_CHAT_ID`; added
+  `frontend/.env.example` for `NEXT_PUBLIC_API_BASE_URL`.
+- Frontend adds `lucide-react` (SRS stack). Project scaffolding in `frontend/`
+  (Next.js 15 App Router, React 19, TypeScript, Tailwind CSS 3.4, ESLint),
+  `backend/` (Python virtual environment with pinned FastAPI/ADK dependencies),
+  and `mcp-server/` (Node.js + TypeScript with MCP SDK and `pg`).
 
 ## [0.1.0] - 2026-12-26
 
