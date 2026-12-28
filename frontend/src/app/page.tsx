@@ -124,7 +124,7 @@ export default function DashboardPage() {
   function handleLoadDemo() {
     setUseDemo(true);
     setFile(null);
-    setNotice("Data simulasi demo dimuat: 5 SKU (3 CUAN RIIL, 2 BAKAR UANG). Tekan Jalankan Audit Agen.");
+    setNotice("Data simulasi demo dimuat: 5 SKU (3 MARGIN SEHAT, 2 MARGIN TIDAK SEHAT). Tekan Jalankan Audit Agen.");
     setError(null);
   }
 
@@ -183,9 +183,9 @@ export default function DashboardPage() {
         filename: batch.filename,
         created_at: batch.created_at,
       });
-      const bakarCount = result.items.filter((item) => item.status === "BAKAR_UANG").length;
+      const unhealthyCount = result.items.filter((item) => item.status === "MARGIN_TIDAK_SEHAT").length;
       setNotice(
-        `Audit batch #${result.batch_id} selesai: ${result.items.length} SKU teraudit, ${bakarCount} SKU BAKAR UANG, ${result.pending_proposals} proposal menunggu persetujuan.`,
+        `Audit batch #${result.batch_id} selesai: ${result.items.length} SKU teraudit, ${unhealthyCount} SKU MARGIN TIDAK SEHAT, ${result.pending_proposals} proposal menunggu persetujuan.`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Audit gagal dijalankan.");
@@ -276,7 +276,7 @@ export default function DashboardPage() {
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
             Unggah laporan settlement atau muat data simulasi, lalu biarkan mesin deterministik dan
-            agen AI menemukan SKU yang membakar uang sebelum promo live berikutnya.
+            agen AI menemukan SKU yang dengan margin tidak sehat sebelum promo live berikutnya.
           </p>
         </div>
         <Link
@@ -300,7 +300,7 @@ export default function DashboardPage() {
           <div>
             <h2 className="text-sm font-semibold text-slate-900">1. Pilih Sumber Data</h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              1-Klik data simulasi demo berisi 5 SKU sintetis (3 CUAN RIIL, 2 BAKAR UANG), atau unggah file .csv/.json maks. 5 MB.
+              1-Klik data simulasi demo berisi 5 SKU sintetis (3 MARGIN SEHAT, 2 MARGIN TIDAK SEHAT), atau unggah file .csv/.json maks. 5 MB.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <button
@@ -433,9 +433,9 @@ export default function DashboardPage() {
           tone="blue"
         />
         <KpiCard
-          label="Total Kebocoran Kas"
+          label="Total Selisih Biaya"
           value={loadingInitial ? "…" : formatRupiah(latest?.total_cash_leak ?? 0)}
-          hint="Kelebihan komisi + ongkir + retur"
+          hint="Kelebihan komisi, selisih ongkir, dan biaya retur"
           icon={<TrendingDown className="h-5 w-5" aria-hidden />}
           tone="orange"
         />
@@ -447,8 +447,8 @@ export default function DashboardPage() {
           tone="emerald"
         />
         <KpiCard
-          label="SKU BAKAR UANG"
-          value={loadingInitial ? "…" : String(summary?.bakar_uang_count ?? 0)}
+          label="SKU MARGIN TIDAK SEHAT"
+          value={loadingInitial ? "…" : String(summary?.unhealthy_margin_count ?? 0)}
           hint={
             summary
               ? `${summary.pending_hitl_count} proposal menunggu persetujuan`
@@ -678,12 +678,12 @@ export default function DashboardPage() {
                   <h3 className="text-lg font-bold text-slate-900">{selectedItem.sku}</h3>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                      selectedItem.status === "BAKAR_UANG"
+                      selectedItem.status === "MARGIN_TIDAK_SEHAT"
                         ? "bg-rose-100 text-rose-700"
                         : "bg-emerald-100 text-emerald-700"
                     }`}
                   >
-                    {selectedItem.status === "BAKAR_UANG" ? "BAKAR UANG" : "CUAN RIIL"}
+                    {selectedItem.status === "MARGIN_TIDAK_SEHAT" ? "MARGIN TIDAK SEHAT" : "MARGIN SEHAT"}
                   </span>
                 </div>
                 <p className="mt-0.5 text-sm text-slate-500">{selectedItem.name || "-"}</p>
@@ -705,20 +705,20 @@ export default function DashboardPage() {
                 <MetricTile label="HPP Dasar / unit" value={formatRupiah(selectedItem.hpp_base ?? 0)} />
                 <MetricTile label="Komisi aktual" value={formatRupiah(selectedItem.platform_fee_actual)} />
                 <MetricTile label="Komisi ekspektasi" value={formatRupiah(selectedItem.platform_fee_expected)} />
-                <MetricTile label="Kebocoran kas" value={formatRupiah(selectedItem.cash_leak)} tone="orange" />
+                <MetricTile label="Selisih biaya" value={formatRupiah(selectedItem.cash_leak)} tone="orange" />
                 <MetricTile label="Laba bersih riil" value={formatRupiah(selectedItem.net_profit)} tone={selectedItem.net_profit <= 0 ? "rose" : "emerald"} />
                 <MetricTile label="Margin bersih" value={formatPercent(selectedItem.margin_pct)} tone={selectedItem.margin_pct < 5 ? "rose" : "emerald"} />
                 <MetricTile label="HPP efektif pasca-audit" value={formatRupiah(selectedItem.hpp_effective ?? 0)} />
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600">
-                <span className="font-semibold text-slate-700">Rincian kebocoran:</span>{" "}
+                <span className="font-semibold text-slate-700">Rincian selisih biaya:</span>{" "}
                 kelebihan komisi {formatRupiah(selectedItem.fee_overcharge)} + selisih ongkir{" "}
                 {formatRupiah(Math.max(0, selectedItem.shipping_diff))} + beban retur{" "}
                 {formatRupiah(Math.max(0, selectedItem.return_cost))} ={" "}
                 <span className="font-semibold text-orange-700">{formatRupiah(selectedItem.cash_leak)}</span>.
-                {selectedItem.status === "BAKAR_UANG"
-                  ? " Laba bersih ≤ Rp0 atau margin bersih < 5% membuat SKU ini berstatus BAKAR UANG."
+                {selectedItem.status === "MARGIN_TIDAK_SEHAT"
+                  ? " Laba bersih ≤ Rp0 atau margin bersih < 5% membuat SKU ini berstatus MARGIN TIDAK SEHAT."
                   : " SKU ini masih menghasilkan laba sehat."}
               </div>
 
@@ -760,13 +760,13 @@ export default function DashboardPage() {
                     <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </div>
-              ) : selectedItem.status === "BAKAR_UANG" ? (
+              ) : selectedItem.status === "MARGIN_TIDAK_SEHAT" ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-800">
                   Rekomendasi agen belum tersedia untuk SKU ini. Jalankan ulang audit agar agen/fallback membuat proposal.
                 </div>
               ) : (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
-                  SKU ini tergolong CUAN RIIL dan tidak memerlukan proposal kalibrasi. Floor price aman indikatif:{" "}
+                  SKU ini tergolong MARGIN SEHAT dan tidak memerlukan proposal kalibrasi. Floor price aman indikatif:{" "}
                   <span className="font-semibold">{formatRupiah(selectedItem.proposed_floor_price ?? 0)}</span>.
                 </div>
               )}

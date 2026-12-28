@@ -66,7 +66,7 @@ class LatestBatchSummary(BaseModel):
 
 class DashboardSummary(BaseModel):
     latest_batch: LatestBatchSummary | None = None
-    bakar_uang_count: int
+    unhealthy_margin_count: int
     pending_hitl_count: int
 
 
@@ -89,7 +89,7 @@ class AuditItem(BaseModel):
     cash_leak: float
     net_profit: float
     margin_pct: float
-    status: Literal["CUAN_RIIL", "BAKAR_UANG"]
+    status: Literal["MARGIN_SEHAT", "MARGIN_TIDAK_SEHAT"]
     hpp_effective: float | None = None
     proposed_floor_price: float | None = None
 

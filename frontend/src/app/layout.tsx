@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 
-import Navbar from "@/components/Navbar";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import Sidebar from "@/components/Sidebar";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "LabaLoop — Closed-Loop Settlement-to-Live Guardrail",
   description:
-    "Audit pencairan dana settlement marketplace, temukan SKU bocor kas, lalu kunci floor price dan strategi live shopping berikutnya.",
+    "Audit pencairan dana settlement marketplace, temukan SKU dengan margin tidak sehat, lalu kunci floor price dan strategi live shopping berikutnya.",
   applicationName: "LabaLoop",
   manifest: "/manifest.json",
   appleWebApp: {
@@ -37,8 +37,10 @@ export default function RootLayout({
     <html lang="id">
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
         <ServiceWorkerRegister />
-        <Navbar />
-        <main className="min-h-[calc(100vh-4rem)]">{children}</main>
+        <Sidebar />
+        <div className="min-h-screen lg:pl-64">
+          <main className="min-h-screen pt-14 lg:pt-0">{children}</main>
+        </div>
       </body>
     </html>
   );

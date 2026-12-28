@@ -45,7 +45,7 @@ def build_agent_prompt(batch_id: int, items: list[dict[str, Any]]) -> str:
         )
     return (
         f"Batch audit #{batch_id} telah selesai dihitung secara deterministik. "
-        "Berikut SKU berstatus BAKAR_UANG yang perlu ditangani:\n"
+        "Berikut SKU berstatus MARGIN_TIDAK_SEHAT yang perlu ditangani:\n"
         f"{json.dumps(payload, ensure_ascii=False, indent=2)}\n\n"
         "Langkah wajib: panggil get_products_by_skus untuk semua SKU di atas, panggil "
         "get_margin_healthy_companions untuk tiap SKU, lalu panggil create_hitl_proposal "
@@ -243,7 +243,7 @@ def _build_fallback_texts(
             f"Yth. Tim Customer Service Marketplace,\n\n"
             f"Kami mengajukan peninjauan ulang atas potongan biaya dan beban retur untuk "
             f"SKU {sku} ({name}) pada batch settlement #{batch_id}. Terdapat potensi "
-            f"kebocoran kas sebesar {format_idr(cash_leak)} yang berasal dari selisih "
+            f"selisih biaya sebesar {format_idr(cash_leak)} yang berasal dari selisih "
             f"komisi aktual sebesar {format_idr(item.get('fee_overcharge') or 0)}, "
             f"selisih ongkir {format_idr(item.get('shipping_diff') or 0)}, dan beban retur "
             f"{format_idr(item.get('return_cost') or 0)}. Mohon dilakukan verifikasi dan "
@@ -256,18 +256,18 @@ def _build_fallback_texts(
 
 
 def create_fallback_proposals(batch_id: int, audit_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Create deterministic PENDING_APPROVAL proposals for BAKAR_UANG SKUs that
+    """Create deterministic PENDING_APPROVAL proposals for MARGIN_TIDAK_SEHAT SKUs that
     do not have a proposal yet. Safe to call after a partial agent run."""
-    bakar_items = [item for item in audit_items if item.get("status") == "BAKAR_UANG"]
-    if not bakar_items:
+    unhealthy_items = [item for item in audit_items if item.get("status") == "MARGIN_TIDAK_SEHAT"]
+    if not unhealthy_items:
         return []
 
     existing_skus = db_service.get_proposal_skus_for_batch(batch_id)
     products = db_service.list_products()
-    loss_skus = {item["sku"] for item in bakar_items}
+    loss_skus = {item["sku"] for item in unhealthy_items}
 
     created: list[dict[str, Any]] = []
-    for item in bakar_items:
+    for item in unhealthy_items:
         sku = item["sku"]
         if sku in existing_skus:
             continue

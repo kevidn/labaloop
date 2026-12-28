@@ -109,11 +109,11 @@ def test_demo_data_has_three_profit_and_two_loss():
     ]
     statuses = {item["sku"]: item["status"] for item in results}
     assert statuses == {
-        "GM-01": "CUAN_RIIL",
-        "HJ-02": "CUAN_RIIL",
-        "KM-03": "CUAN_RIIL",
-        "KR-04": "BAKAR_UANG",
-        "MK-05": "BAKAR_UANG",
+        "GM-01": "MARGIN_SEHAT",
+        "HJ-02": "MARGIN_SEHAT",
+        "KM-03": "MARGIN_SEHAT",
+        "KR-04": "MARGIN_TIDAK_SEHAT",
+        "MK-05": "MARGIN_TIDAK_SEHAT",
     }
 
 
@@ -132,7 +132,7 @@ def test_calculate_item_metrics_profit_and_leak():
     assert result["cash_leak"] == 9_250.0
     # 1,150,000 - 750,000 - 100,000 - 5,000 - 2,000
     assert result["net_profit"] == 293_000.0
-    assert result["status"] == "CUAN_RIIL"
+    assert result["status"] == "MARGIN_SEHAT"
 
 
 def test_calculate_item_metrics_negative_shipping_not_counted_as_leak():
@@ -150,8 +150,8 @@ def test_calculate_item_metrics_negative_shipping_not_counted_as_leak():
     assert result["net_profit"] == 46_500.0
 
 
-def test_calculate_item_metrics_bakar_uang_below_five_percent_margin():
-    # net profit / gross = 4.9% -> BAKAR_UANG even though positive
+def test_calculate_item_metrics_unhealthy_margin_below_five_percent():
+    # net profit / gross = 4.9% -> MARGIN_TIDAK_SEHAT even though positive
     row = {
         "sku": "X",
         "qty": 1,
@@ -162,7 +162,7 @@ def test_calculate_item_metrics_bakar_uang_below_five_percent_margin():
     }
     result = calculate_item_metrics(row, 95_100, 0.085)
     assert result["net_profit"] == 4_900.0
-    assert result["status"] == "BAKAR_UANG"
+    assert result["status"] == "MARGIN_TIDAK_SEHAT"
 
 
 def test_calculate_item_metrics_zero_gross_sales_does_not_crash():
@@ -176,7 +176,7 @@ def test_calculate_item_metrics_zero_gross_sales_does_not_crash():
     }
     result = calculate_item_metrics(row, 1000, 0.085)
     assert result["net_profit"] == -1000.0
-    assert result["status"] == "BAKAR_UANG"
+    assert result["status"] == "MARGIN_TIDAK_SEHAT"
 
 
 def test_compute_effective_hpp_and_floor_price():

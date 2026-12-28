@@ -52,8 +52,8 @@ def client(monkeypatch):
     try:
         with conn.cursor() as cur:
             cur.execute(
-                "TRUNCATE TABLE audit_logs, recalibration_proposals, settlement_items, "
-                "settlement_batches, internal_web_items, products RESTART IDENTITY CASCADE"
+                "DROP TABLE IF EXISTS audit_logs, recalibration_proposals, settlement_items, "
+                "settlement_batches, internal_web_items, products CASCADE"
             )
             cur.execute(schema_sql)
         conn.commit()

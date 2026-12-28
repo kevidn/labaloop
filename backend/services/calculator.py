@@ -122,7 +122,7 @@ def validate_and_parse_file(file_bytes: bytes, ext: str) -> pd.DataFrame:
 
 
 def load_demo_settlement_data() -> pd.DataFrame:
-    """Synthetic demo scenario: 5 SKUs, 3 CUAN_RIIL and 2 BAKAR_UANG."""
+    """Synthetic demo scenario: 5 SKUs, 3 MARGIN_SEHAT and 2 MARGIN_TIDAK_SEHAT."""
     rows = [
         # SKU untung: komisi sesuai tarif standar 8.5%, tanpa selisih ongkir/retur.
         {
@@ -149,7 +149,7 @@ def load_demo_settlement_data() -> pd.DataFrame:
             "shipping_diff": 0,
             "return_cost": 0,
         },
-        # SKU bocor kas: kelebihan potongan komisi + selisih ongkir + beban retur.
+        # SKU dengan margin tidak sehat: kelebihan potongan komisi + selisih ongkir + beban retur.
         {
             "sku": "KR-04",
             "qty": 30,
@@ -211,9 +211,9 @@ def calculate_item_metrics(
 
     margin = (net_profit / gross_sales) if gross_sales > 0 else 0.0
     if net_profit <= 0 or margin < MIN_HEALTHY_MARGIN:
-        status = "BAKAR_UANG"
+        status = "MARGIN_TIDAK_SEHAT"
     else:
-        status = "CUAN_RIIL"
+        status = "MARGIN_SEHAT"
 
     return {
         "sku": str(row.get("sku", "")).strip(),

@@ -61,7 +61,7 @@ export interface LatestBatch {
 
 export interface DashboardSummary {
   latest_batch: LatestBatch | null;
-  bakar_uang_count: number;
+  unhealthy_margin_count: number;
   pending_hitl_count: number;
 }
 
@@ -81,7 +81,7 @@ export interface AuditItem {
   cash_leak: number;
   net_profit: number;
   margin_pct: number;
-  status: "CUAN_RIIL" | "BAKAR_UANG";
+  status: "MARGIN_SEHAT" | "MARGIN_TIDAK_SEHAT";
   hpp_effective?: number | null;
   proposed_floor_price?: number | null;
 }

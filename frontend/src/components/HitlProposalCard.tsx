@@ -243,7 +243,7 @@ export default function HitlProposalCard({
         {isPending && mode === "reject" ? (
           <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4">
             <label className="block text-sm">
-              <span className="font-medium text-slate-700">Alasan penolakan (opsional)</span>
+              <span className="font-medium text-slate-700">Alasan penolakan (tidak wajib)</span>
               <input
                 type="text"
                 maxLength={500}
@@ -274,7 +274,7 @@ export default function HitlProposalCard({
                   Ikut sinkronkan harga ini ke Web Internal
                 </span>
                 <span className="block text-xs text-slate-500">
-                  Opsional (default tidak dicentang). Hanya dicentang manual jika Anda ingin harga situs web internal ikut diperbarui.
+                  Tidak wajib dicentang (default: tidak dicentang). Hanya dicentang manual jika Anda ingin harga situs web internal ikut diperbarui.
                 </span>
               </span>
             </label>

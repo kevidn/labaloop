@@ -299,17 +299,17 @@ def get_dashboard_summary() -> dict[str, Any]:
                 """
             )
             latest = _row_to_dict(cur.fetchone())
-            bakar_count = 0
+            unhealthy_count = 0
             if latest is not None:
                 cur.execute(
                     """
                     SELECT COUNT(*) AS count
                     FROM settlement_items
-                    WHERE batch_id = %s AND status = 'BAKAR_UANG'
+                    WHERE batch_id = %s AND status = 'MARGIN_TIDAK_SEHAT'
                     """,
                     (latest["id"],),
                 )
-                bakar_count = int(cur.fetchone()["count"])
+                unhealthy_count = int(cur.fetchone()["count"])
             cur.execute(
                 "SELECT COUNT(*) AS count FROM recalibration_proposals WHERE status = 'PENDING_APPROVAL'"
             )
@@ -319,7 +319,7 @@ def get_dashboard_summary() -> dict[str, Any]:
 
     return {
         "latest_batch": latest,
-        "bakar_uang_count": bakar_count,
+        "unhealthy_margin_count": unhealthy_count,
         "pending_hitl_count": pending,
     }
 

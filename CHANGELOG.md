@@ -8,6 +8,15 @@ See `VERSIONING.md` for the release rules.
 
 ## [Unreleased]
 
+### Changed
+
+- Replaced the top header with a persistent left sidebar (`Sidebar.tsx`) with a
+  mobile drawer, removing the horizontal-scroll navigation.
+- Renamed informal labels to formal Indonesian: status `BAKAR_UANG` → `MARGIN_TIDAK_SEHAT`,
+  `CUAN_RIIL` → `MARGIN_SEHAT`, and "kebocoran kas" → "selisih biaya" across UI, API,
+  database schema, and tests.
+- Removed the "Opsional" label from navigation and page copy.
+
 ### Added
 
 - Backend API (FastAPI): deterministic settlement audit (`POST /api/v1/audit/run`),

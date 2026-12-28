@@ -220,7 +220,7 @@ export default function HitlPage() {
               : "Belum ada proposal pada filter ini"}
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Jalankan audit settlement dari halaman Dasbor Audit untuk menghasilkan proposal kalibrasi bagi SKU berstatus BAKAR UANG.
+            Jalankan audit settlement dari halaman Dasbor Audit untuk menghasilkan proposal kalibrasi bagi SKU berstatus MARGIN TIDAK SEHAT.
           </p>
         </div>
       ) : (

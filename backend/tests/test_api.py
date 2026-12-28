@@ -113,7 +113,7 @@ def test_audit_demo_creates_fallback_proposals(client):
     assert len(body["items"]) == 5
 
     by_sku = {item["sku"]: item for item in body["items"]}
-    assert [sku for sku, item in by_sku.items() if item["status"] == "BAKAR_UANG"] == ["KR-04", "MK-05"]
+    assert [sku for sku, item in by_sku.items() if item["status"] == "MARGIN_TIDAK_SEHAT"] == ["KR-04", "MK-05"]
     assert by_sku["KR-04"]["cash_leak"] == 603050.0
     assert by_sku["KR-04"]["net_profit"] == 100000.0
     assert by_sku["MK-05"]["cash_leak"] == 866875.0
@@ -134,7 +134,7 @@ def test_audit_demo_creates_fallback_proposals(client):
     summary = client.get("/api/v1/dashboard/summary").json()
     assert summary["latest_batch"]["id"] == 1
     assert summary["latest_batch"]["total_cash_leak"] == 1469925.0
-    assert summary["bakar_uang_count"] == 2
+    assert summary["unhealthy_margin_count"] == 2
     assert summary["pending_hitl_count"] == 2
 
     proposals = client.get("/api/v1/hitl/proposals?status=PENDING_APPROVAL").json()
@@ -147,7 +147,7 @@ def test_audit_demo_creates_fallback_proposals(client):
     assert prop_by_sku["KR-04"]["dispute_webhook_status"] == "NOT_SENT"
     bundle_text = (prop_by_sku["KR-04"]["proposed_bundle"] or "").lower()
     assert "bundling" in bundle_text or "paket" in bundle_text
-    # Fallback companion must not be another BAKAR_UANG SKU.
+    # Fallback companion must not be another MARGIN_TIDAK_SEHAT SKU.
     assert "MK-05" not in (prop_by_sku["KR-04"]["proposed_bundle"] or "")
     assert "KR-04" not in (prop_by_sku["MK-05"]["proposed_bundle"] or "")
     assert prop_by_sku["KR-04"]["live_talking_points"]
@@ -198,7 +198,7 @@ def test_audit_invalid_file_and_unknown_sku(client):
     assert len(body["items"]) == 1
     assert body["items"][0]["sku"] == "GM-01"
     assert body["pending_proposals"] == 0
-    assert any(step.get("action") == "NO_BAKAR_UANG_SKIP_AGENT" for step in body["agent_trace"])
+    assert any(step.get("action") == "NO_UNHEALTHY_MARGIN_SKIP_AGENT" for step in body["agent_trace"])
 
     batch = client.get(f"/api/v1/audit/batches/{body['batch_id']}").json()
     assert batch["channel"] == "uji-csv"
@@ -291,7 +291,7 @@ def test_hitl_approve_edit_reject_and_audit_trail(client):
 
 
 def test_hitl_plain_approve_without_sync_does_not_change_internal_web(client):
-    # Make HJ-02 a BAKAR_UANG SKU via a CSV so it maps to an existing web item.
+    # Make HJ-02 a MARGIN_TIDAK_SEHAT SKU via a CSV so it maps to an existing web item.
     csv_content = (
         "sku,qty,gross_sales,platform_fee_actual,shipping_diff,return_cost\n"
         "HJ-02,10,550000,80000,150000,100000\n"

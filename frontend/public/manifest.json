@@ -1,7 +1,7 @@
 {
   "name": "LabaLoop — Closed-Loop Settlement-to-Live Guardrail",
   "short_name": "LabaLoop",
-  "description": "Audit settlement marketplace, temukan SKU bocor kas, dan kunci floor price serta strategi live shopping berikutnya.",
+  "description": "Audit settlement marketplace, temukan SKU dengan margin tidak sehat, dan kunci floor price serta strategi live shopping berikutnya.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",

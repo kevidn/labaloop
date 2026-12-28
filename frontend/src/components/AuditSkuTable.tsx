@@ -37,7 +37,7 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {items.map((item) => {
-              const isLoss = item.status === "BAKAR_UANG";
+              const isLoss = item.status === "MARGIN_TIDAK_SEHAT";
               return (
                 <tr
                   key={item.sku}
@@ -88,7 +88,7 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
                     {formatRupiah(item.net_profit)}
                     {item.cash_leak > 0 ? (
                       <div className="text-xs font-medium text-orange-600">
-                        leak {formatRupiah(item.cash_leak)}
+                        selisih {formatRupiah(item.cash_leak)}
                       </div>
                     ) : null}
                   </td>
@@ -112,7 +112,7 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
                       ) : (
                         <TrendingUp className="h-3.5 w-3.5" aria-hidden />
                       )}
-                      {isLoss ? "BAKAR UANG" : "CUAN RIIL"}
+                      {isLoss ? "MARGIN TIDAK SEHAT" : "MARGIN SEHAT"}
                     </span>
                   </td>
                   <td className="px-2 py-3 text-slate-400">
@@ -126,7 +126,7 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
       </div>
       <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2 text-[11px] text-slate-500">
         Klik baris SKU untuk melihat rincian perhitungan &amp; rekomendasi agen. Status{" "}
-        <span className="font-semibold text-rose-600">BAKAR UANG</span> = laba bersih ≤ Rp0 atau margin bersih &lt; 5%.
+        <span className="font-semibold text-rose-600">MARGIN TIDAK SEHAT</span> = laba bersih ≤ Rp0 atau margin bersih &lt; 5%.
       </div>
     </div>
   );

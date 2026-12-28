@@ -251,7 +251,7 @@ async def run_audit(
         }
     ]
     pending_proposals = 0
-    bakar_items = [item for item in items if item["status"] == "BAKAR_UANG"]
+    unhealthy_items = [item for item in items if item["status"] == "MARGIN_TIDAK_SEHAT"]
 
     if not items:
         trace.append(
@@ -263,14 +263,14 @@ async def run_audit(
                 "detail": "Semua SKU tidak terdaftar di master produk; tidak ada kalibrasi otomatis.",
             }
         )
-    elif not bakar_items:
+    elif not unhealthy_items:
         trace.append(
             {
                 "step": len(trace) + 1,
                 "actor": "DETERMINISTIC_ENGINE",
-                "action": "NO_BAKAR_UANG_SKIP_AGENT",
+                "action": "NO_UNHEALTHY_MARGIN_SKIP_AGENT",
                 "status": "SUCCESS",
-                "detail": "Semua SKU sehat (CUAN_RIIL); tidak ada proposal yang perlu dibuat.",
+                "detail": "Semua SKU sehat (MARGIN_SEHAT); tidak ada proposal yang perlu dibuat.",
             }
         )
     else:
@@ -280,7 +280,7 @@ async def run_audit(
                 "old_floor_price": item.get("floor_price"),
                 "standard_fee_rate": float(standard_fee_rate),
             }
-            for item in bakar_items
+            for item in unhealthy_items
         ]
         try:
             agent_trace = await run_agent_recalibration(batch_id, agent_items)
@@ -311,7 +311,7 @@ async def run_audit(
 
         trace.extend(agent_trace)
 
-        # Ensure every BAKAR_UANG SKU has a proposal even if the agent failed
+        # Ensure every MARGIN_TIDAK_SEHAT SKU has a proposal even if the agent failed
         # partially, timed out, or has no API key/MCP server yet.
         try:
             created = await asyncio.to_thread(create_fallback_proposals, batch_id, agent_items)

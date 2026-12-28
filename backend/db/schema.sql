@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS settlement_items (
   return_cost NUMERIC(12,2) NOT NULL DEFAULT 0,
   net_profit NUMERIC(12,2) NOT NULL,
   cash_leak NUMERIC(12,2) NOT NULL DEFAULT 0,
-  status VARCHAR(20) NOT NULL CHECK (status IN ('CUAN_RIIL', 'BAKAR_UANG'))
+  status VARCHAR(20) NOT NULL CHECK (status IN ('MARGIN_SEHAT', 'MARGIN_TIDAK_SEHAT'))
 );
 
 -- 4. Antrean proposal kalibrasi & sengketa (gerbang HITL - Core)

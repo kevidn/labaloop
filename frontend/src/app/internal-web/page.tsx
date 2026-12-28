@@ -97,7 +97,7 @@ export default function InternalWebPage() {
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600">
             <Globe className="h-4 w-4" aria-hidden />
-            Fitur Sampingan · Opsional
+            Fitur Sampingan
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Editor Web Internal
