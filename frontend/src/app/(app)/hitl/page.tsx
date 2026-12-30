@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -9,12 +10,15 @@ import {
   Loader2,
   RefreshCw,
   ShieldCheck,
+  Store,
 } from "lucide-react";
 
 import HitlProposalCard from "@/components/HitlProposalCard";
 import {
   approveHitlProposal,
   fetchHitlProposals,
+  fetchShopeeStatus,
+  regenerateHitlProposal,
   rejectHitlProposal,
   type ApprovePayload,
   type HitlProposal,
@@ -43,6 +47,7 @@ export default function HitlPage() {
   const [banner, setBanner] = useState<Banner | null>(null);
   const [filter, setFilter] = useState<FilterStatus>("PENDING_APPROVAL");
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [shopeeConnected, setShopeeConnected] = useState(false);
 
   const loadProposals = useCallback(async (showSpinner = true) => {
     if (showSpinner) setLoading(true);
@@ -63,6 +68,12 @@ export default function HitlPage() {
     loadProposals();
   }, [loadProposals]);
 
+  useEffect(() => {
+    fetchShopeeStatus()
+      .then((status) => setShopeeConnected(status.connected))
+      .catch(() => setShopeeConnected(false));
+  }, []);
+
   const counts = useMemo(() => {
     return {
       PENDING_APPROVAL: proposals.filter((p) => p.status === "PENDING_APPROVAL").length,
@@ -82,16 +93,21 @@ export default function HitlPage() {
     setBanner(null);
     try {
       const result = await approveHitlProposal(id, payload);
-      const webhookOk =
-        result.dispute_webhook_status === "NOT_REQUIRED" ||
-        isWebhookSuccess(result.dispute_webhook_status);
+      const webhookOk = isWebhookSuccess(result.live_webhook_status);
+      let shopeeNote = "";
+      if (result.shopee_price_status) {
+        const status = result.shopee_price_status;
+        shopeeNote = status.startsWith("SUCCESS:")
+          ? ` · Harga Shopee: ${status.slice("SUCCESS:".length).trim()}`
+          : ` · Harga Shopee gagal: ${status.replace(/^FAILED:\s*/, "")}`;
+      }
       setBanner({
-        tone: "success",
+        tone: result.shopee_price_status?.startsWith("FAILED") ? "info" : "success",
         text:
           `Proposal #${id} disetujui. Floor price final Rp${Math.round(result.final_floor_price).toLocaleString("id-ID")}. ` +
-          `Webhook sengketa: ${statusLabel(result.dispute_webhook_status)} · ` +
-          `Webhook tim live: ${statusLabel(result.live_webhook_status)}` +
+          `Webhook tim iklan: ${statusLabel(result.live_webhook_status)}` +
           (result.internal_web_synced ? " · Web Internal ikut disinkronkan." : "") +
+          shopeeNote +
           (webhookOk ? "" : " (Status webhook gagal tercatat, data approval tetap tersimpan.)"),
       });
       await loadProposals(false);
@@ -119,6 +135,27 @@ export default function HitlPage() {
       setBanner({
         tone: "error",
         text: err instanceof Error ? err.message : "Gagal menolak proposal.",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleRegenerate(id: number) {
+    setBusyId(id);
+    setBanner(null);
+    try {
+      const result = await regenerateHitlProposal(id);
+      setBanner({
+        tone: "success",
+        text: `Proposal #${id} ditulis ulang dengan AI (${result.model}).`,
+      });
+      await loadProposals(false);
+    } catch (err) {
+      setBanner({
+        tone: "error",
+        text:
+          err instanceof Error ? err.message : "Gagal menulis ulang proposal dengan AI.",
       });
     } finally {
       setBusyId(null);
@@ -180,6 +217,16 @@ export default function HitlPage() {
         })}
       </div>
 
+      {!shopeeConnected ? (
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
+          <Store className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+          Toko Shopee belum terhubung — opsi sinkron harga otomatis belum aktif.
+          <Link href="/shopee" className="font-semibold text-emerald-700 hover:underline">
+            Hubungkan di Integrasi Shopee
+          </Link>
+        </div>
+      ) : null}
+
       {banner ? (
         <div
           className={`flex items-start gap-2 rounded-xl border px-4 py-3 text-sm ${
@@ -230,8 +277,10 @@ export default function HitlPage() {
               key={proposal.id}
               proposal={proposal}
               busy={busyId === proposal.id}
+              shopeeConnected={shopeeConnected}
               onApprove={handleApprove}
               onReject={handleReject}
+              onRegenerate={handleRegenerate}
             />
           ))}
         </div>

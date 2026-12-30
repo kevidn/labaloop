@@ -1,8 +1,6 @@
-// Centralised HTTP client for the LabaLoop FastAPI backend (SRS section 7.6).
+// Centralised same-origin HTTP client for the LabaLoop Next.js fullstack API.
 
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
-).replace(/\/+$/, "");
+export const API_BASE_URL = "";
 
 export class ApiError extends Error {
   status: number;
@@ -30,6 +28,37 @@ export interface Product {
   floor_price: number;
   stock: number;
   updated_at?: string | null;
+  has_photo?: boolean;
+  photo_updated_at?: string | null;
+}
+
+export interface UploadProductPhotoResponse {
+  sku: string;
+  mime_type: string;
+  updated_at: string;
+}
+
+export interface ProductAnalysis {
+  sku: string;
+  model: string;
+  description: string;
+  highlights: string[];
+  visual_tips: string[];
+}
+
+export interface VideoJob {
+  id: number;
+  sku: string;
+  product_name: string;
+  status: "PROSES" | "SELESAI" | "GAGAL";
+  brief: string;
+  created_at: string;
+  completed_at: string | null;
+  has_photo: boolean;
+  photo_updated_at: string | null;
+  is_simulation: boolean;
+  provider_model: string | null;
+  error: string | null;
 }
 
 export interface ProductCreatePayload {
@@ -123,10 +152,8 @@ export interface HitlProposal {
   final_floor_price?: number | null;
   proposed_bundle?: string | null;
   live_talking_points?: string | null;
-  dispute_draft?: string | null;
-  dispute_amount: number;
-  dispute_webhook_status?: string | null;
   live_webhook_status?: string | null;
+  shopee_price_status?: string | null;
   status: string;
   created_at?: string | null;
   reviewed_at?: string | null;
@@ -143,11 +170,17 @@ export interface AuditBatchResponse {
   proposals: HitlProposal[];
 }
 
+export interface RegenerateProposalResponse {
+  model: string;
+  duration_ms: number;
+  proposal: HitlProposal;
+}
+
 export interface ApprovePayload {
   edited_floor_price?: number | null;
   edited_talking_points?: string | null;
-  edited_dispute_draft?: string | null;
   sync_to_internal_web?: boolean;
+  sync_to_shopee?: boolean;
 }
 
 export interface ApproveResponse {
@@ -155,9 +188,9 @@ export interface ApproveResponse {
   status: string;
   final_floor_price: number;
   hpp_effective?: number | null;
-  dispute_webhook_status: string;
   live_webhook_status: string;
   internal_web_synced: boolean;
+  shopee_price_status?: string | null;
 }
 
 export interface RejectResponse {
@@ -173,7 +206,6 @@ export interface AuditLogEntry {
   action: string;
   details: Record<string, unknown>;
   created_at?: string | null;
-  dispute_webhook_status?: string | null;
   live_webhook_status?: string | null;
 }
 
@@ -192,6 +224,14 @@ export interface InternalWebItem {
   below_floor_warning: boolean;
 }
 
+export interface GeneratedWebCopy {
+  sku: string;
+  model: string;
+  display_title: string;
+  promo_badge: string;
+  short_description: string;
+}
+
 export interface UpdateWebItemPayload {
   display_title: string;
   web_price: number;
@@ -207,6 +247,49 @@ export interface PublicFeedItem {
   promo_badge?: string | null;
   short_description?: string | null;
   last_synced_at?: string | null;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  full_name: string;
+  role: "admin" | "user";
+}
+
+export interface AdminUser extends AuthUser {
+  created_at?: string | null;
+}
+
+export interface ShopeeStatus {
+  configured: boolean;
+  demo: boolean;
+  connected: boolean;
+  env: "sandbox" | "live";
+  sandbox: boolean;
+  shop_id?: number | null;
+  shop_name?: string | null;
+  region?: string | null;
+  connected_at?: string | null;
+  expires_at?: string | null;
+  redirect_url?: string | null;
+  missing?: string[];
+}
+
+export interface ShopeeCatalogSyncResult {
+  items_scanned: number;
+  mapped: number;
+  unmatched_skus: string[];
+}
+
+export interface ShopeePriceResult {
+  sku: string;
+  price: number;
+  status: string;
+}
+
+export interface ShopeeSalesImportResult extends AuditRunResponse {
+  orders_scanned: number;
+  shop_name: string;
 }
 
 const RETRYABLE_STATUSES = new Set([502, 503, 504]);
@@ -259,10 +342,7 @@ async function apiFetch<T>(
       response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers, cache: "no-store" });
     } catch (error) {
       lastError = error;
-      throw new ApiError(
-        `Tidak dapat terhubung ke backend LabaLoop (${API_BASE_URL}). Pastikan server berjalan.`,
-        0,
-      );
+      throw new ApiError("Tidak dapat terhubung ke server LabaLoop. Periksa koneksi lalu coba lagi.", 0);
     }
 
     if (response.ok) {
@@ -301,11 +381,43 @@ export function fetchProducts(): Promise<Product[]> {
   return apiFetch<Product[]>("/api/v1/products");
 }
 
+export function analyzeProduct(sku: string): Promise<ProductAnalysis> {
+  return apiFetch<ProductAnalysis>(
+    `/api/v1/products/${encodeURIComponent(sku)}/analyze`,
+    { method: "POST" },
+    { retries: 0 },
+  );
+}
+
 export function createProduct(payload: ProductCreatePayload): Promise<Product> {
   return apiFetch<Product>("/api/v1/products", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function uploadProductPhoto(sku: string, file: File): Promise<UploadProductPhotoResponse> {
+  return apiFetch<UploadProductPhotoResponse>(
+    `/api/v1/products/${encodeURIComponent(sku)}/photo`,
+    {
+      method: "PUT",
+      body: file,
+      headers: { "Content-Type": file.type },
+    },
+    { retries: 0 },
+  );
+}
+
+export function fetchVideoJobs(): Promise<VideoJob[]> {
+  return apiFetch<VideoJob[]>("/api/v1/video/jobs");
+}
+
+export function createVideoJob(sku: string): Promise<VideoJob> {
+  return apiFetch<VideoJob>(
+    "/api/v1/video/jobs",
+    { method: "POST", body: JSON.stringify({ sku }) },
+    { retries: 0 },
+  );
 }
 
 export function simulateDiscount(
@@ -321,7 +433,7 @@ export function simulateDiscount(
 export function runSettlementAudit(
   file: File | null,
   useDemo: boolean,
-  channel = "LiveCommerce_Sim",
+  channel = "Shopee_Sim",
   standardFeeRate = 0.085,
 ): Promise<AuditRunResponse> {
   const form = new FormData();
@@ -331,7 +443,7 @@ export function runSettlementAudit(
     form.append("use_demo_data", "false");
     if (file) form.append("file", file);
   }
-  form.append("channel", channel || "LiveCommerce_Sim");
+  form.append("channel", channel || "Shopee_Sim");
   form.append("standard_fee_rate", String(standardFeeRate));
   return apiFetch<AuditRunResponse>(
     "/api/v1/audit/run",
@@ -364,12 +476,28 @@ export function rejectHitlProposal(id: number, reason: string): Promise<RejectRe
   });
 }
 
+export function regenerateHitlProposal(id: number): Promise<RegenerateProposalResponse> {
+  return apiFetch<RegenerateProposalResponse>(
+    `/api/v1/hitl/${id}/regenerate`,
+    { method: "POST" },
+    { retries: 0 },
+  );
+}
+
 export function fetchAuditLogs(): Promise<AuditLogEntry[]> {
   return apiFetch<AuditLogEntry[]>("/api/v1/logs");
 }
 
 export function fetchInternalWebItems(): Promise<InternalWebItem[]> {
   return apiFetch<InternalWebItem[]>("/api/v1/internal-web/items");
+}
+
+export function generateInternalWebCopy(sku: string): Promise<GeneratedWebCopy> {
+  return apiFetch<GeneratedWebCopy>(
+    `/api/v1/internal-web/items/${encodeURIComponent(sku)}/generate`,
+    { method: "POST" },
+    { retries: 0 },
+  );
 }
 
 export function updateInternalWebItem(
@@ -384,4 +512,80 @@ export function updateInternalWebItem(
 
 export function fetchInternalWebPublicFeed(): Promise<PublicFeedItem[]> {
   return apiFetch<PublicFeedItem[]>("/api/v1/internal-web/public-feed");
+}
+
+// ---------------------------------------------------------------------------
+// Auth & admin
+// ---------------------------------------------------------------------------
+export function fetchCurrentUser(): Promise<{ user: AuthUser }> {
+  return apiFetch<{ user: AuthUser }>("/api/auth/me", {}, { retries: 0 });
+}
+
+export function loginUser(email: string, password: string): Promise<{ user: AuthUser }> {
+  return apiFetch<{ user: AuthUser }>(
+    "/api/auth/login",
+    { method: "POST", body: JSON.stringify({ email, password }) },
+    { retries: 0 },
+  );
+}
+
+export function registerUser(
+  full_name: string,
+  email: string,
+  password: string,
+): Promise<{ requires_confirmation: boolean; user?: AuthUser }> {
+  return apiFetch<{ requires_confirmation: boolean; user?: AuthUser }>(
+    "/api/auth/register",
+    { method: "POST", body: JSON.stringify({ full_name, email, password }) },
+    { retries: 0 },
+  );
+}
+
+export function logoutUser(): Promise<{ ok: boolean }> {
+  return apiFetch<{ ok: boolean }>("/api/auth/logout", { method: "POST" }, { retries: 0 });
+}
+
+export function fetchAdminUsers(): Promise<AdminUser[]> {
+  return apiFetch<AdminUser[]>("/api/admin/users");
+}
+
+export function updateAdminUserRole(id: string, role: "admin" | "user"): Promise<AdminUser> {
+  return apiFetch<AdminUser>(`/api/admin/users/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ role }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Shopee integration
+// ---------------------------------------------------------------------------
+export function fetchShopeeStatus(): Promise<ShopeeStatus> {
+  return apiFetch<ShopeeStatus>("/api/shopee/status");
+}
+
+export function disconnectShopee(): Promise<{ connected: boolean }> {
+  return apiFetch<{ connected: boolean }>("/api/shopee/disconnect", { method: "POST" }, { retries: 0 });
+}
+
+export function syncShopeeCatalog(): Promise<ShopeeCatalogSyncResult> {
+  return apiFetch<ShopeeCatalogSyncResult>("/api/shopee/sync-catalog", { method: "POST" }, { retries: 0 });
+}
+
+export function pushShopeePrice(sku: string, price: number): Promise<ShopeePriceResult> {
+  return apiFetch<ShopeePriceResult>(
+    "/api/shopee/price",
+    { method: "POST", body: JSON.stringify({ sku, price }) },
+    { retries: 0 },
+  );
+}
+
+export function importShopeeSales(
+  standardFeeRate: number,
+  days: number,
+): Promise<ShopeeSalesImportResult> {
+  return apiFetch<ShopeeSalesImportResult>(
+    "/api/shopee/import-sales",
+    { method: "POST", body: JSON.stringify({ standard_fee_rate: standardFeeRate, days }) },
+    { retries: 0 },
+  );
 }

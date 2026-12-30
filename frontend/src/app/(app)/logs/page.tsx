@@ -63,7 +63,7 @@ function LogDetails({ log }: { log: AuditLogEntry }) {
         ) : null}
         {typeof d.new_live_talking_points === "string" && d.new_live_talking_points ? (
           <p className="line-clamp-2 text-slate-500" title={d.new_live_talking_points}>
-            Talking points: {d.new_live_talking_points}
+            Brief iklan: {d.new_live_talking_points}
           </p>
         ) : null}
       </div>
@@ -84,11 +84,7 @@ function LogDetails({ log }: { log: AuditLogEntry }) {
   if (log.action === "WEBHOOKS_DISPATCHED") {
     return (
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        <span className="text-slate-500">Dispute:</span>
-        <span className={`rounded-full border px-2 py-0.5 font-medium ${webhookTone(String(d.dispute_webhook_status ?? ""))}`}>
-          {statusLabel(String(d.dispute_webhook_status ?? "-"))}
-        </span>
-        <span className="text-slate-500">Live:</span>
+        <span className="text-slate-500">Iklan:</span>
         <span className={`rounded-full border px-2 py-0.5 font-medium ${webhookTone(String(d.live_webhook_status ?? ""))}`}>
           {statusLabel(String(d.live_webhook_status ?? "-"))}
         </span>
@@ -96,12 +92,44 @@ function LogDetails({ log }: { log: AuditLogEntry }) {
     );
   }
 
-  if (log.action === "FALLBACK_PROPOSAL_CREATED" || log.action === "PROPOSAL_CREATED") {
+  if (log.action === "SHOPEE_PRICE_SYNCED") {
+    const status = String(d.shopee_price_status ?? "");
+    const ok = status.startsWith("SUCCESS");
+    return (
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <span className="text-slate-600">
+          Harga Shopee <span className="font-semibold text-slate-800">{String(d.sku ?? "-")}</span> →{" "}
+          <span className="font-semibold text-slate-800">{formatRupiah(num("price"))}</span>
+        </span>
+        <span
+          className={`rounded-full border px-2 py-0.5 font-medium ${
+            ok
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+              : "border-rose-200 bg-rose-50 text-rose-700"
+          }`}
+        >
+          {status || "Tidak diketahui"}
+        </span>
+      </div>
+    );
+  }
+
+  if (
+    log.action === "FALLBACK_PROPOSAL_CREATED" ||
+    log.action === "PROPOSAL_CREATED" ||
+    log.action === "AI_PROPOSAL_CREATED" ||
+    log.action === "AI_PROPOSAL_REGENERATED"
+  ) {
+    const isRegenerated = log.action === "AI_PROPOSAL_REGENERATED";
+    const viaAi = log.action === "AI_PROPOSAL_CREATED" || isRegenerated;
+    const model = typeof d.model === "string" && d.model ? ` (model: ${d.model})` : "";
     return (
       <p className="text-xs text-slate-600">
-        Proposal untuk <span className="font-semibold text-slate-800">{String(d.sku ?? "-")}</span> dibuat dengan usulan floor price{" "}
+        Proposal untuk <span className="font-semibold text-slate-800">{String(d.sku ?? "-")}</span>{" "}
+        {isRegenerated ? "ditulis ulang dengan AI" : viaAi ? "dibuat dengan AI" : "dibuat"} dengan
+        usulan floor price{" "}
         <span className="font-semibold text-slate-800">{formatRupiah(num("proposed_floor_price"))}</span>
-        {num("dispute_amount") > 0 ? ` · potensi sengketa ${formatRupiah(num("dispute_amount"))}` : ""}.
+        {viaAi ? model : ""}.
       </p>
     );
   }
@@ -148,10 +176,8 @@ export default function LogsPage() {
     const approvals = logs.filter((l) => l.action === "APPROVE" || l.action === "EDIT_AND_APPROVE").length;
     const rejections = logs.filter((l) => l.action === "REJECT").length;
     const webhookEntries = logs.filter((l) => l.action === "WEBHOOKS_DISPATCHED");
-    const webhookFailures = webhookEntries.filter(
-      (l) =>
-        String(l.details?.live_webhook_status ?? l.live_webhook_status ?? "").startsWith("FAILED") ||
-        String(l.details?.dispute_webhook_status ?? l.dispute_webhook_status ?? "").startsWith("FAILED"),
+    const webhookFailures = webhookEntries.filter((l) =>
+      String(l.details?.live_webhook_status ?? l.live_webhook_status ?? "").startsWith("FAILED"),
     ).length;
     return { approvals, rejections, webhookEntries: webhookEntries.length, webhookFailures };
   }, [logs]);
@@ -168,7 +194,7 @@ export default function LogsPage() {
             Audit Trail &amp; Status Webhook
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Riwayat kronologis keputusan manusia, proposal agen, dan bukti pengiriman webhook sengketa serta pagar harga tim live.
+            Riwayat kronologis keputusan manusia, proposal agen, dan bukti pengiriman webhook brief iklan tim.
           </p>
         </div>
         <button
@@ -273,11 +299,8 @@ export default function LogsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col gap-1 text-[11px]">
-                        <span className={`inline-flex w-fit rounded-full border px-2 py-0.5 font-medium ${webhookTone(log.dispute_webhook_status)}`}>
-                          Sengketa: {statusLabel(log.dispute_webhook_status)}
-                        </span>
                         <span className={`inline-flex w-fit rounded-full border px-2 py-0.5 font-medium ${webhookTone(log.live_webhook_status)}`}>
-                          Live: {statusLabel(log.live_webhook_status)}
+                          Iklan: {statusLabel(log.live_webhook_status)}
                         </span>
                       </div>
                     </td>

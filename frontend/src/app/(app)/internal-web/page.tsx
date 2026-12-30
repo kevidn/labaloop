@@ -11,12 +11,14 @@ import {
   Loader2,
   RefreshCw,
   Save,
+  Sparkles,
   X,
 } from "lucide-react";
 
 import {
   fetchInternalWebItems,
   fetchInternalWebPublicFeed,
+  generateInternalWebCopy,
   updateInternalWebItem,
   type InternalWebItem,
 } from "@/lib/api";
@@ -104,7 +106,7 @@ export default function InternalWebPage() {
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
             Kelola judul tampilan, harga, lencana promo, deskripsi singkat, dan status tayang etalase web toko.
-            Modul ini terpisah dari alur live marketplace dan hanya ikut tersinkron saat Anda mencentang opsinya di Approval Center.
+            Modul ini terpisah dari alur operasional marketplace dan hanya ikut tersinkron saat Anda mencentang opsinya di Approval Center.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -257,6 +259,8 @@ function InternalWebItemCard({
   const [shortDescription, setShortDescription] = useState(item.short_description || "");
   const [isPublished, setIsPublished] = useState(item.is_published);
   const [saving, setSaving] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [aiModel, setAiModel] = useState<string | null>(null);
 
   const dirty =
     displayTitle !== item.display_title ||
@@ -292,6 +296,23 @@ function InternalWebItemCard({
     }
   }
 
+  async function handleGenerate() {
+    setGenerating(true);
+    try {
+      const result = await generateInternalWebCopy(item.sku);
+      setDisplayTitle(result.display_title);
+      setPromoBadge(result.promo_badge);
+      setShortDescription(result.short_description);
+      setAiModel(result.model);
+    } catch (err) {
+      onError(
+        err instanceof Error ? err.message : `Gagal menulis dengan AI untuk ${item.sku}.`,
+      );
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <header className="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-3.5">
@@ -317,6 +338,26 @@ function InternalWebItemCard({
       </header>
 
       <div className="flex-1 space-y-3 p-5">
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={generating || saving}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {generating ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+            ) : (
+              <Sparkles className="h-3.5 w-3.5" aria-hidden />
+            )}
+            {generating ? "Menulis…" : "Tulis dengan AI"}
+          </button>
+          {aiModel ? (
+            <p className="text-[11px] text-slate-500">
+              Teks diisi AI ({aiModel}). Periksa lalu klik Simpan Perubahan.
+            </p>
+          ) : null}
+        </div>
         <label className="block text-xs font-medium text-slate-600">
           Nama tampilan
           <input
