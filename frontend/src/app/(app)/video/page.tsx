@@ -129,7 +129,7 @@ export default function VideoPage() {
   const hasPhotoProducts = products.filter((product) => product.has_photo);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-700">

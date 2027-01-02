@@ -13,10 +13,8 @@ import {
   Loader2,
   Package,
   Play,
-  Sparkles,
   TrendingDown,
   TrendingUp,
-  Upload,
   Wallet,
   X,
 } from "lucide-react";
@@ -273,130 +271,146 @@ export default function DashboardPage() {
   const pendingCount = summary?.pending_hitl_count ?? 0;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       {/* Hero */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-700">
+      <div className="flex items-start justify-between gap-6">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold tracking-wider text-emerald-700 mb-1">
             Periksa Laba &amp; Buat Video Iklan
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-[24px] font-semibold tracking-tight text-slate-900 leading-tight">
             Dasbor Toko
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+          <p className="text-[14px] text-slate-500 mt-1.5 max-w-[540px] leading-relaxed">
             Sistem memeriksa laporan pencairan, menunjukkan produk yang diam-diam rugi, lalu
             menyiapkan saran harga aman dan naskah video iklan AI.
           </p>
-        </div>
-        <div className="flex flex-col items-start gap-2.5 sm:items-end">
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1">
+          <div className="flex items-center gap-2 mt-3">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] rounded-md border border-slate-200 bg-white text-slate-600">
               <Package className="h-3 w-3 text-emerald-600" aria-hidden />
               {loadingInitial ? "…" : `${products.length} produk`}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] rounded-md border border-slate-200 bg-white text-slate-600">
               {latest ? `Pemeriksaan #${latest.id} · ${latest.channel}` : "Belum ada pemeriksaan"}
             </span>
             {pendingCount > 0 ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-700">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] rounded-md border border-amber-200 bg-amber-50 text-amber-700">
                 <Flame className="h-3 w-3" aria-hidden />
                 {pendingCount} usulan menunggu
               </span>
             ) : null}
           </div>
-          <Link
-            href="/hitl"
-            className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 shadow-sm transition hover:bg-amber-100"
-          >
-            <Flame className="h-4 w-4" aria-hidden />
-            Halaman Persetujuan
-            {pendingCount > 0 ? (
-              <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                {pendingCount}
-              </span>
-            ) : null}
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
         </div>
+        <Link
+          href="/hitl"
+          className="inline-flex items-center gap-1.5 shrink-0 px-3.5 py-2 rounded-lg text-[13px] font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition"
+        >
+          Halaman Persetujuan
+          {pendingCount > 0 ? (
+            <span className="rounded-full bg-amber-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+              {pendingCount}
+            </span>
+          ) : null}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        </Link>
       </div>
 
       {/* Ingesti kompak */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleLoadDemo}
+      <section className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="inline-flex p-1 bg-slate-100 rounded-lg gap-1 mb-4">
+          <button
+            type="button"
+            onClick={handleLoadDemo}
+            disabled={running}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium rounded-md transition disabled:opacity-60 ${
+              useDemo ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            Data Demo
+            {useDemo ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden /> : null}
+          </button>
+
+          <label
+            className={`inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium rounded-md transition ${
+              file ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <span className="max-w-[220px] truncate">
+              {file ? file.name : "Unggah CSV / JSON"}
+            </span>
+            <input
+              type="file"
+              accept=".csv,.json,text/csv,application/json"
+              className="sr-only"
               disabled={running}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition disabled:opacity-60 ${
-                useDemo
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-100"
-                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40"
-              }`}
-            >
-              <Sparkles className="h-4 w-4 text-emerald-600" aria-hidden />
-              Data Demo
-              {useDemo ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : null}
-            </button>
+              onChange={(event) => handleFileChange(event.target.files?.[0] || null)}
+            />
+          </label>
+        </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
             <label
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-                file
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-100"
-                  : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40"
-              }`}
+              htmlFor="dashboard-channel"
+              className="block text-[12.5px] font-medium text-slate-700 mb-1.5"
             >
-              <Upload className="h-4 w-4 text-emerald-600" aria-hidden />
-              <span className="max-w-[220px] truncate">
-                {file ? file.name : "Unggah CSV / JSON"}
-              </span>
-              <input
-                type="file"
-                accept=".csv,.json,text/csv,application/json"
-                className="sr-only"
-                disabled={running}
-                onChange={(event) => handleFileChange(event.target.files?.[0] || null)}
-              />
-            </label>
-          </div>
-
-          <div className="grid flex-1 gap-2 sm:grid-cols-2 xl:max-w-md">
-            <label className="block text-xs font-medium text-slate-600">
               Kanal penjualan
-              <input
-                type="text"
-                list="channel-options"
-                value={channel}
-                onChange={(event) => setChannel(event.target.value)}
-                disabled={running}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50"
-              />
-              <datalist id="channel-options">
-                <option value="Shopee_Sim" />
-                <option value="TikTok_Sim" />
-                <option value="Tokopedia_Sim" />
-              </datalist>
             </label>
-            <label className="block text-xs font-medium text-slate-600">
-              Tarif komisi standar (%)
-              <input
-                type="number"
-                step={0.1}
-                min={0}
-                max={99}
-                value={feePercent}
-                onChange={(event) => setFeePercent(event.target.value)}
-                disabled={running}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50"
-              />
-            </label>
+            <input
+              id="dashboard-channel"
+              type="text"
+              list="channel-options"
+              value={channel}
+              onChange={(event) => setChannel(event.target.value)}
+              disabled={running}
+              className="w-full h-9 px-3 text-[13.5px] rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50"
+            />
+            <datalist id="channel-options">
+              <option value="Shopee_Sim" />
+              <option value="TikTok_Sim" />
+              <option value="Tokopedia_Sim" />
+            </datalist>
           </div>
+          <div>
+            <label
+              htmlFor="dashboard-fee"
+              className="block text-[12.5px] font-medium text-slate-700 mb-1.5"
+            >
+              Tarif komisi standar (%)
+            </label>
+            <input
+              id="dashboard-fee"
+              type="number"
+              step={0.1}
+              min={0}
+              max={99}
+              value={feePercent}
+              onChange={(event) => setFeePercent(event.target.value)}
+              disabled={running}
+              className="w-full h-9 px-3 text-[13.5px] rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50"
+            />
+          </div>
+        </div>
 
+        {error ? (
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-700">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span className="break-words">{error}</span>
+          </div>
+        ) : null}
+        {notice ? (
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] text-emerald-800">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span>{notice}</span>
+          </div>
+        ) : null}
+
+        <div className="flex justify-end mt-4 pt-4 border-t border-slate-100">
           <button
             type="button"
             onClick={handleRunAudit}
             disabled={running || (!useDemo && !file)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 xl:ml-auto"
+            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg text-[13.5px] font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:cursor-not-allowed disabled:opacity-50"
           >
             {running ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -406,42 +420,29 @@ export default function DashboardPage() {
             {running ? "Memeriksa…" : "Jalankan Pemeriksaan"}
           </button>
         </div>
-
-        {error ? (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span className="break-words">{error}</span>
-          </div>
-        ) : null}
-        {notice ? (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>{notice}</span>
-          </div>
-        ) : null}
       </section>
 
       {/* KPI cards */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Total Omzet"
           value={loadingInitial ? "…" : formatRupiah(latest?.total_gmv ?? 0)}
           hint={latest ? `Pemeriksaan #${latest.id} · ${latest.channel}` : "Belum ada pemeriksaan"}
-          icon={<Wallet className="h-5 w-5" aria-hidden />}
+          icon={<Wallet className="h-4 w-4" aria-hidden />}
           tone="blue"
         />
         <KpiCard
           label="Total Selisih Biaya"
           value={loadingInitial ? "…" : formatRupiah(latest?.total_cash_leak ?? 0)}
           hint="Komisi berlebih, selisih ongkir, dan biaya retur"
-          icon={<TrendingDown className="h-5 w-5" aria-hidden />}
+          icon={<TrendingDown className="h-4 w-4" aria-hidden />}
           tone="orange"
         />
         <KpiCard
           label="Laba Bersih Sebenarnya"
           value={loadingInitial ? "…" : formatRupiah(latest?.total_net_profit ?? 0)}
           hint="Setelah modal, komisi aktual, ongkir & retur"
-          icon={<TrendingUp className="h-5 w-5" aria-hidden />}
+          icon={<TrendingUp className="h-4 w-4" aria-hidden />}
           tone="emerald"
         />
         <KpiCard
@@ -452,7 +453,7 @@ export default function DashboardPage() {
               ? `${summary.pending_hitl_count} usulan menunggu persetujuan`
               : "Belum ada data"
           }
-          icon={<Flame className="h-5 w-5" aria-hidden />}
+          icon={<Flame className="h-4 w-4" aria-hidden />}
           tone="rose"
         />
       </section>
@@ -805,23 +806,23 @@ function KpiCard({
   tone: "blue" | "orange" | "emerald" | "rose";
 }) {
   const iconClass = {
-    blue: "bg-sky-50 text-sky-600 ring-sky-100",
-    orange: "bg-orange-50 text-orange-600 ring-orange-100",
-    emerald: "bg-emerald-50 text-emerald-600 ring-emerald-100",
-    rose: "bg-rose-50 text-rose-600 ring-rose-100",
+    blue: "bg-sky-50 text-sky-600",
+    orange: "bg-orange-50 text-orange-600",
+    emerald: "bg-emerald-50 text-emerald-600",
+    rose: "bg-rose-50 text-rose-600",
   }[tone];
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-          <p className="mt-1.5 truncate text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{value}</p>
+          <p className="text-[11px] font-semibold tracking-wider text-slate-500">{label.toUpperCase()}</p>
+          <p className="text-[24px] font-semibold tracking-tight text-slate-900 mt-2 tabular-nums">{value}</p>
         </div>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${iconClass}`}>
+        <span className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${iconClass}`}>
           {icon}
         </span>
       </div>
-      <p className="mt-2 truncate text-xs text-slate-500" title={hint}>{hint}</p>
+      <p className="text-[12.5px] text-slate-500 mt-1.5" title={hint}>{hint}</p>
     </div>
   );
 }

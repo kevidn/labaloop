@@ -17,7 +17,7 @@ export default async function ShopeePage({
       : null;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-6">
       <div>
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-700">
           <Store className="h-4 w-4" aria-hidden />
