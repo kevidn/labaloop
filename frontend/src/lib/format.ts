@@ -99,7 +99,11 @@ export function statusLabel(status: string | null | undefined): string {
   }
   if (clean.startsWith("SUCCESS:")) return `Berhasil: ${clean.slice("SUCCESS:".length).trim()}`;
   if (clean.startsWith("FAILED:")) return `Gagal: ${clean.slice("FAILED:".length).trim()}`;
-  return clean.replaceAll("_", " ");
+  return clean
+    .split("_")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
 }
 
 export function isWebhookSuccess(status: string | null | undefined): boolean {

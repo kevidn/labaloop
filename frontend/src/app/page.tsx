@@ -109,9 +109,30 @@ const STEPS = [
 ];
 
 const MONITOR_ROWS = [
-  { sku: "SKU-1042", name: "Kaos Polos", status: "Sehat", price: "Rp 89.000" },
-  { sku: "SKU-2087", name: "Serum Vitamin", status: "Tidak sehat", price: "Rp 45.000" },
-  { sku: "SKU-3104", name: "Tote Bag Kanvas", status: "Sehat", price: "Rp 64.000" },
+  {
+    sku: "SKU-1042",
+    name: "Kaos Polos",
+    status: "Margin Sehat",
+    statusStyle: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    dot: "bg-emerald-500",
+    price: "Rp 89.000",
+  },
+  {
+    sku: "SKU-2087",
+    name: "Serum Vitamin",
+    status: "Margin Tidak Sehat",
+    statusStyle: "border-rose-200 bg-rose-50 text-rose-700",
+    dot: "bg-rose-500",
+    price: "Rp 45.000",
+  },
+  {
+    sku: "SKU-3104",
+    name: "Tote Bag Kanvas",
+    status: "Margin Sehat",
+    statusStyle: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    dot: "bg-emerald-500",
+    price: "Rp 64.000",
+  },
 ];
 
 export default function LandingPage() {
@@ -273,13 +294,13 @@ export default function LandingPage() {
 
                   <div className="mt-4 space-y-2">
                     {MONITOR_ROWS.map((row) => {
-                      const unhealthy = row.status === "Tidak sehat";
+                      const unhealthy = row.status === "Margin Tidak Sehat";
                       return (
                         <div
                           key={row.sku}
                           className={`rounded-xl px-3.5 py-3 ${
                             unhealthy
-                              ? "bg-[#F1FAF7] ring-1 ring-[#5FD5B6]/60"
+                              ? "bg-rose-50/70 ring-1 ring-rose-200"
                               : "bg-slate-50"
                           }`}
                         >
@@ -293,12 +314,9 @@ export default function LandingPage() {
                               </p>
                             </div>
                             <span
-                              className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium ${
-                                unhealthy
-                                  ? "bg-[#061A1C] text-white"
-                                  : "bg-white text-slate-600 ring-1 ring-slate-200"
-                              }`}
+                              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold ${row.statusStyle}`}
                             >
+                              <span className={`h-1.5 w-1.5 rounded-full ${row.dot}`} aria-hidden />
                               {row.status}
                             </span>
                           </div>
@@ -318,7 +336,11 @@ export default function LandingPage() {
                   </div>
 
                   <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-white">
-                    <span className="text-xs font-nav text-slate-200">
+                    <span className="flex flex-wrap items-center gap-2 text-xs font-nav text-slate-200">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 text-[10px] font-semibold text-amber-200">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden />
+                        Menunggu Persetujuan
+                      </span>
                       1 usulan butuh persetujuan
                     </span>
                     <span className="flex items-center gap-1.5 text-xs font-medium">
@@ -328,10 +350,10 @@ export default function LandingPage() {
                 </div>
 
                 <div className="hidden items-center justify-between px-1 pt-4 sm:flex">
-                  <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-nav text-muted">
+                  <span className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-nav text-emerald-200">
                     Settlement → harga aman
                   </span>
-                  <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-nav text-muted">
+                  <span className="rounded-full border border-sky-300/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-nav text-sky-200">
                     HITL approved
                   </span>
                 </div>
