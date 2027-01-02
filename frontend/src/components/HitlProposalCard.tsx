@@ -1,17 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   Check,
   CheckCircle2,
   Clock,
-  FileWarning,
   Globe,
   Loader2,
   Megaphone,
   Package,
   Pencil,
   ShieldAlert,
+  Sparkles,
+  Store,
   X,
   XCircle,
 } from "lucide-react";
@@ -27,8 +29,10 @@ import {
 interface HitlProposalCardProps {
   proposal: HitlProposal;
   busy?: boolean;
+  shopeeConnected?: boolean;
   onApprove: (id: number, payload: ApprovePayload) => Promise<void>;
   onReject: (id: number, reason: string) => Promise<void>;
+  onRegenerate: (id: number) => Promise<void>;
 }
 
 function webhookTone(status: string | null | undefined): string {
@@ -38,17 +42,25 @@ function webhookTone(status: string | null | undefined): string {
   return "border-rose-200 bg-rose-50 text-rose-700";
 }
 
+function shopeeTone(status: string | null | undefined): string {
+  if (status && status.startsWith("SUCCESS")) return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  if (status && status.startsWith("FAILED")) return "border-rose-200 bg-rose-50 text-rose-700";
+  return "border-slate-200 bg-slate-50 text-slate-500";
+}
+
 export default function HitlProposalCard({
   proposal,
   busy = false,
+  shopeeConnected = false,
   onApprove,
   onReject,
+  onRegenerate,
 }: HitlProposalCardProps) {
   const [mode, setMode] = useState<"view" | "edit" | "reject">("view");
   const [floorPrice, setFloorPrice] = useState(String(proposal.proposed_floor_price));
   const [talkingPoints, setTalkingPoints] = useState(proposal.live_talking_points || "");
-  const [disputeDraft, setDisputeDraft] = useState(proposal.dispute_draft || "");
   const [syncInternalWeb, setSyncInternalWeb] = useState(false);
+  const [syncShopee, setSyncShopee] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
 
   const isPending = proposal.status === "PENDING_APPROVAL";
@@ -62,18 +74,19 @@ export default function HitlProposalCard({
   function openEdit() {
     setFloorPrice(String(proposal.proposed_floor_price));
     setTalkingPoints(proposal.live_talking_points || "");
-    setDisputeDraft(proposal.dispute_draft || "");
     setMode("edit");
   }
 
   async function handleApprove() {
-    const payload: ApprovePayload = { sync_to_internal_web: syncInternalWeb };
+    const payload: ApprovePayload = {
+      sync_to_internal_web: syncInternalWeb,
+      sync_to_shopee: syncShopee && shopeeConnected,
+    };
     if (mode === "edit") {
       const parsed = Number(floorPrice);
       if (!Number.isFinite(parsed) || parsed <= 0) return;
       payload.edited_floor_price = parsed;
       payload.edited_talking_points = talkingPoints;
-      payload.edited_dispute_draft = disputeDraft;
     }
     await onApprove(proposal.id, payload);
     setMode("view");
@@ -142,10 +155,6 @@ export default function HitlProposalCard({
                   {formatRupiah(proposal.proposed_floor_price)}
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-emerald-800/70">Nilai sengketa</dt>
-                <dd className="font-semibold text-orange-700">{formatRupiah(proposal.dispute_amount)}</dd>
-              </div>
               {proposal.final_floor_price != null ? (
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-emerald-800/70">Floor price final</dt>
@@ -156,31 +165,20 @@ export default function HitlProposalCard({
           </div>
         </div>
 
-        <div className="grid gap-3 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 p-3.5">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-              <Package className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-              Paket Bundling
-            </p>
-            <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
-              {proposal.proposed_bundle || "-"}
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200 p-3.5">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-              <FileWarning className="h-3.5 w-3.5 text-orange-600" aria-hidden />
-              Draf Tiket Sengketa
-            </p>
-            <p className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-slate-600">
-              {proposal.dispute_draft || "Tidak ada sengketa (dispute_amount = Rp0)."}
-            </p>
-          </div>
+        <div className="rounded-xl border border-slate-200 p-3.5">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <Package className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
+            Paket Bundling
+          </p>
+          <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
+            {proposal.proposed_bundle || "-"}
+          </p>
         </div>
 
         <div className="rounded-xl border border-slate-200 p-3.5">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
             <Megaphone className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-            Talking Points Host Live
+            Brief Generate Video Iklan AI
           </p>
           <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
             {proposal.live_talking_points || "-"}
@@ -189,14 +187,18 @@ export default function HitlProposalCard({
 
         {!isPending && proposal.status === "APPROVED" ? (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-            <span className="font-medium text-slate-600">Webhook sengketa:</span>
-            <span className={`rounded-full border px-2 py-0.5 font-medium ${webhookTone(proposal.dispute_webhook_status)}`}>
-              {statusLabel(proposal.dispute_webhook_status)}
-            </span>
-            <span className="font-medium text-slate-600">Webhook tim live:</span>
+            <span className="font-medium text-slate-600">Webhook tim iklan:</span>
             <span className={`rounded-full border px-2 py-0.5 font-medium ${webhookTone(proposal.live_webhook_status)}`}>
               {statusLabel(proposal.live_webhook_status)}
             </span>
+            {proposal.shopee_price_status ? (
+              <>
+                <span className="font-medium text-slate-600">Harga Shopee:</span>
+                <span className={`rounded-full border px-2 py-0.5 font-medium ${shopeeTone(proposal.shopee_price_status)}`}>
+                  {proposal.shopee_price_status.replace(/^FAILED:\s*/, "Gagal: ")}
+                </span>
+              </>
+            ) : null}
             {proposal.reviewed_at ? (
               <span className="text-slate-400">· ditinjau {formatDateTime(proposal.reviewed_at)}</span>
             ) : null}
@@ -220,20 +222,11 @@ export default function HitlProposalCard({
               />
             </label>
             <label className="block text-sm">
-              <span className="font-medium text-slate-700">Talking points host live</span>
+              <span className="font-medium text-slate-700">Brief generate video iklan AI</span>
               <textarea
                 rows={3}
                 value={talkingPoints}
                 onChange={(event) => setTalkingPoints(event.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="font-medium text-slate-700">Draf sengketa</span>
-              <textarea
-                rows={4}
-                value={disputeDraft}
-                onChange={(event) => setDisputeDraft(event.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
               />
             </label>
@@ -279,6 +272,42 @@ export default function HitlProposalCard({
               </span>
             </label>
 
+            <label
+              className={`flex items-start gap-2.5 text-sm text-slate-700 ${
+                shopeeConnected ? "cursor-pointer" : "cursor-not-allowed opacity-70"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={syncShopee && shopeeConnected}
+                disabled={!shopeeConnected}
+                onChange={(event) => setSyncShopee(event.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed"
+              />
+              <span>
+                <span className="inline-flex items-center gap-1 font-medium">
+                  <Store className="h-3.5 w-3.5 text-slate-500" aria-hidden />
+                  Ikut perbarui harga di Shopee
+                </span>
+                <span className="block text-xs text-slate-500">
+                  {shopeeConnected ? (
+                    <>
+                      Mengirim floor price final ke listing Shopee yang sudah dipetakan saat proposal disetujui.
+                      Tidak wajib dicentang.
+                    </>
+                  ) : (
+                    <>
+                      Toko Shopee belum terhubung.{" "}
+                      <Link href="/shopee" className="font-semibold text-emerald-700 hover:underline">
+                        Hubungkan di halaman Integrasi Shopee
+                      </Link>{" "}
+                      untuk mengaktifkan opsi ini.
+                    </>
+                  )}
+                </span>
+              </span>
+            </label>
+
             <div className="flex flex-wrap items-center gap-2">
               {mode === "view" ? (
                 <>
@@ -299,6 +328,15 @@ export default function HitlProposalCard({
                   >
                     <Pencil className="h-4 w-4" aria-hidden />
                     Edit &amp; Approve
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onRegenerate(proposal.id)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden />
+                    Tulis ulang dengan AI
                   </button>
                   <button
                     type="button"

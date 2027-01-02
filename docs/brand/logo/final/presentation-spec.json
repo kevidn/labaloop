@@ -1,0 +1,43 @@
+{
+  "brand": "Labaloop",
+  "tagline": "Settlement → live guardrail",
+  "brief": "LabaLoop adalah closed-loop settlement-to-live guardrail untuk tim commerce: mengaudit pencairan dana settlement, menemukan SKU dengan margin tidak sehat, lalu mengunci floor price dan strategi live shopping berikutnya dengan persetujuan manusia.",
+  "adjectives": ["deterministic", "calm", "guarded", "closed-loop", "precise"],
+  "criteria": "Sukses: satu ide yang langsung terbaca (dua L yang saling mengunci menjadi satu loop), tetap jelas di 16 px, bekerja dalam satu warna, dan terasa seperti alat finance yang tenang dan presisi — bukan klise fintech biru atau panah naik.",
+  "industry": "saas",
+  "mockups": ["website", "app-icon", "social", "business-card", "favicon-tab", "sticker"],
+  "nav": ["Product", "Audit trail", "Pricing"],
+  "brand_color": "#0B3B32",
+  "tile_color": "#061A1C",
+  "greyscale": false,
+  "final": true,
+  "deck_title": "identitas final",
+  "label": "Desain final",
+  "designer": "Labaloop brand",
+  "date": "2026-12-29",
+  "concepts": [
+    {
+      "name": "Loop L",
+      "symbol": "labaloop-symbol.svg",
+      "lockup": "labaloop-horizontal.svg",
+      "stacked": "labaloop-stacked.svg",
+      "avatar": "labaloop-symbol.svg",
+      "symbol_on_tile": "exports/labaloop-symbol-mono-5fd5b6.svg",
+      "lockup_on_dark": "labaloop-horizontal-reversed.svg",
+      "idea": "Dua huruf L yang diputar 180° saling mengunci menjadi satu loop dengan dua celah diagonal — Laba + Loop.",
+      "rationale": [
+        "Langsung mewakili nama: dua L membentuk satu loop tertutup",
+        "Simetris 180°, tetap terbaca di 16 px dan dalam satu warna",
+        "Palet pine + mint: tenang dan presisi, bukan klise fintech biru",
+        "Geometri filled-outline dengan satu sistem radius (16 / 40 / 8)"
+      ]
+    }
+  ],
+  "recommendation": "Loop L dipilih sebagai identitas LabaLoop: bentuknya sederhana dan simetris, maknanya melekat pada nama, dan sistem warnanya (Pine #0B3B32 + Mint #5FD5B6) memisahkan brand dari kategori fintech biru.",
+  "next_steps": [
+    "Master SVG, varian warna, lockup horizontal & stacked, dan small-size cut ada di docs/brand/logo/final/",
+    "Ikon web & PWA (favicon.ico, favicon.svg, 192/512/maskable) ada di docs/brand/logo/final/web-icons/",
+    "Logo sudah dipasang di header/footer landing page dan ikon aplikasi",
+    "Sebelum dipakai publik: lakukan pencarian merek resmi dan uji cetak (CMYK/spot) dengan printer"
+  ]
+}

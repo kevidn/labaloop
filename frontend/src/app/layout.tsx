@@ -1,14 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
-import Sidebar from "@/components/Sidebar";
 
 import "./globals.css";
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "LabaLoop — Closed-Loop Settlement-to-Live Guardrail",
+  title: "LabaLoop — Closed-Loop Settlement-to-Ad Studio",
   description:
-    "Audit pencairan dana settlement marketplace, temukan SKU dengan margin tidak sehat, lalu kunci floor price dan strategi live shopping berikutnya.",
+    "Audit pencairan dana settlement marketplace, temukan SKU dengan margin tidak sehat, lalu kunci floor price dan generate video iklan AI.",
   applicationName: "LabaLoop",
   manifest: "/manifest.json",
   appleWebApp: {
@@ -17,13 +23,17 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: "/icons/icon-192.png",
-    apple: "/icons/icon-192.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#059669",
+  themeColor: "#061A1C",
   width: "device-width",
   initialScale: 1,
 };
@@ -35,12 +45,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body
+        className={`${inter.variable} min-h-screen bg-slate-50 font-sans text-slate-900 antialiased`}
+      >
         <ServiceWorkerRegister />
-        <Sidebar />
-        <div className="min-h-screen lg:pl-64">
-          <main className="min-h-screen pt-14 lg:pt-0">{children}</main>
-        </div>
+        {children}
       </body>
     </html>
   );

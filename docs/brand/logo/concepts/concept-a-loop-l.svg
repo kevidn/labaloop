@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Labaloop concept A — Loop L</title>
+  <g fill="none" stroke="#000000" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 112 V168 Q64 192 88 192 H164"/>
+    <path d="M192 144 V88 Q192 64 168 64 H92"/>
+  </g>
+</svg>

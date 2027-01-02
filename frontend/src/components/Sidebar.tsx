@@ -1,35 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Activity,
+  Clapperboard,
   Globe,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   Menu,
+  Package,
   ScrollText,
   ShieldCheck,
+  Store,
+  Users,
   X,
 } from "lucide-react";
 
+import { LabaLoopMark } from "@/components/LabaLoopLogo";
+import { logoutUser, type AuthUser } from "@/lib/api";
+
 const MAIN_NAV_ITEMS = [
-  { href: "/", label: "Dasbor Audit", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dasbor Audit", icon: LayoutDashboard },
   { href: "/hitl", label: "Approval Center", icon: ShieldCheck },
+  { href: "/products", label: "Produk", icon: Package },
+  { href: "/video", label: "Video", icon: Clapperboard },
   { href: "/logs", label: "Audit Trail", icon: ScrollText },
 ];
 
 const SECONDARY_NAV_ITEMS = [
+  { href: "/shopee", label: "Integrasi Shopee", icon: Store },
   { href: "/internal-web", label: "Web Internal", icon: Globe },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ user }: { user: AuthUser }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  const secondaryItems = user.role === "admin"
+    ? [...SECONDARY_NAV_ITEMS, { href: "/admin", label: "Kelola Pengguna", icon: Users }]
+    : SECONDARY_NAV_ITEMS;
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await logoutUser();
+    } catch {
+      // Session may already be gone; still send the user to login.
+    }
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
     <>
@@ -59,16 +87,16 @@ export default function Sidebar() {
         aria-label="Navigasi samping"
       >
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-5">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-              <Activity className="h-5 w-5" aria-hidden />
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#061A1C] shadow-sm">
+              <LabaLoopMark className="h-7 w-7 text-white" />
             </span>
             <span className="leading-tight">
               <span className="block text-base font-bold tracking-tight text-slate-900">
                 LabaLoop
               </span>
               <span className="block text-[11px] font-medium text-slate-500">
-                Settlement → Live Guardrail
+                Settlement → Studio Iklan AI
               </span>
             </span>
           </Link>
@@ -113,7 +141,7 @@ export default function Sidebar() {
             Fitur Sampingan
           </p>
           <div className="space-y-1">
-            {SECONDARY_NAV_ITEMS.map((item) => {
+            {secondaryItems.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
               return (
@@ -133,6 +161,45 @@ export default function Sidebar() {
             })}
           </div>
         </nav>
+
+        <div className="border-t border-slate-100 p-3">
+          <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#061A1C] text-xs font-bold text-white">
+              {(user.full_name || user.email || "?").slice(0, 1).toUpperCase()}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-slate-800">
+                {user.full_name || user.email}
+              </p>
+              <p className="flex items-center gap-1.5 truncate text-[11px] text-slate-500">
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                    user.role === "admin"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-slate-200 text-slate-600"
+                  }`}
+                >
+                  {user.role}
+                </span>
+                <span className="truncate">{user.email}</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-rose-600 disabled:opacity-60"
+              title="Keluar"
+              aria-label="Keluar dari akun"
+            >
+              {loggingOut ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              ) : (
+                <LogOut className="h-4 w-4" aria-hidden />
+              )}
+            </button>
+          </div>
+        </div>
       </aside>
     </>
   );

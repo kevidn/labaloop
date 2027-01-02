@@ -32,17 +32,19 @@ function statusTone(status: string): string {
 function actorIcon(actor: string) {
   if (actor === "DETERMINISTIC_ENGINE") return <Calculator className="h-4 w-4" aria-hidden />;
   if (actor === "ADK_MCP_TOOL") return <Wrench className="h-4 w-4" aria-hidden />;
-  if (actor === "ADK_AGENT") return <Bot className="h-4 w-4" aria-hidden />;
+  if (actor === "ADK_AGENT" || actor === "KENARI_MODEL" || actor === "AI_AGENT") {
+    return <Bot className="h-4 w-4" aria-hidden />;
+  }
   if (actor.includes("FALLBACK")) return <ShieldAlert className="h-4 w-4" aria-hidden />;
   return <Activity className="h-4 w-4" aria-hidden />;
 }
 
 export default function AgentTracePanel({ trace, loading = false }: AgentTracePanelProps) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">Live Agent Trace</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Jejak Agen AI</h2>
           <p className="mt-0.5 text-xs text-slate-500">
             Transparansi langkah agen &amp; pemanggilan tool MCP
           </p>
