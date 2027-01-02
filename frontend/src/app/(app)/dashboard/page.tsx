@@ -76,7 +76,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [useDemo, setUseDemo] = useState(false);
+  const [useDemo, setUseDemo] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [channel, setChannel] = useState(DEFAULT_CHANNEL);
   const [feePercent, setFeePercent] = useState("8.5");
