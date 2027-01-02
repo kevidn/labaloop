@@ -116,7 +116,10 @@ const MONITOR_ROWS = [
 
 export default function LandingPage() {
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-ink font-sans text-white antialiased">
+    <div
+      className="relative min-h-screen overflow-x-hidden bg-ink font-sans text-white antialiased"
+      style={{ zoom: 0.8 }}
+    >
       {/* Header */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-black/70 backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-6 md:px-10">
