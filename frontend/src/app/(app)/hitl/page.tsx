@@ -57,7 +57,7 @@ export default function HitlPage() {
       setProposals(data);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat antrean proposal.");
+      setError(err instanceof Error ? err.message : "Gagal memuat daftar usulan.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -104,17 +104,17 @@ export default function HitlPage() {
       setBanner({
         tone: result.shopee_price_status?.startsWith("FAILED") ? "info" : "success",
         text:
-          `Proposal #${id} disetujui. Floor price final Rp${Math.round(result.final_floor_price).toLocaleString("id-ID")}. ` +
-          `Webhook tim iklan: ${statusLabel(result.live_webhook_status)}` +
-          (result.internal_web_synced ? " · Web Internal ikut disinkronkan." : "") +
+          `Usulan #${id} disetujui. Harga batas aman Rp${Math.round(result.final_floor_price).toLocaleString("id-ID")}. ` +
+          `Notifikasi tim iklan: ${statusLabel(result.live_webhook_status)}` +
+          (result.internal_web_synced ? " · Situs web toko ikut diperbarui." : "") +
           shopeeNote +
-          (webhookOk ? "" : " (Status webhook gagal tercatat, data approval tetap tersimpan.)"),
+          (webhookOk ? "" : " (Notifikasi gagal terkirim, tapi persetujuan tetap tersimpan.)"),
       });
       await loadProposals(false);
     } catch (err) {
       setBanner({
         tone: "error",
-        text: err instanceof Error ? err.message : "Gagal menyetujui proposal.",
+        text: err instanceof Error ? err.message : "Gagal menyetujui usulan.",
       });
     } finally {
       setBusyId(null);
@@ -128,13 +128,13 @@ export default function HitlPage() {
       await rejectHitlProposal(id, reason);
       setBanner({
         tone: "info",
-        text: `Proposal #${id} ditolak. Harga produk tidak berubah dan tidak ada webhook yang dikirim.`,
+        text: `Usulan #${id} ditolak. Harga produk tidak berubah dan tidak ada notifikasi yang dikirim.`,
       });
       await loadProposals(false);
     } catch (err) {
       setBanner({
         tone: "error",
-        text: err instanceof Error ? err.message : "Gagal menolak proposal.",
+        text: err instanceof Error ? err.message : "Gagal menolak usulan.",
       });
     } finally {
       setBusyId(null);
@@ -145,17 +145,17 @@ export default function HitlPage() {
     setBusyId(id);
     setBanner(null);
     try {
-      const result = await regenerateHitlProposal(id);
+      await regenerateHitlProposal(id);
       setBanner({
         tone: "success",
-        text: `Proposal #${id} ditulis ulang dengan AI (${result.model}).`,
+        text: `Usulan #${id} berhasil ditulis ulang dengan AI.`,
       });
       await loadProposals(false);
     } catch (err) {
       setBanner({
         tone: "error",
         text:
-          err instanceof Error ? err.message : "Gagal menulis ulang proposal dengan AI.",
+          err instanceof Error ? err.message : "Gagal menulis ulang usulan dengan AI.",
       });
     } finally {
       setBusyId(null);
@@ -168,14 +168,14 @@ export default function HitlPage() {
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-700">
             <ShieldCheck className="h-4 w-4" aria-hidden />
-            Human-in-the-Loop
+            Keputusan Ada di Tangan Anda
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Approval Center
+            Halaman Persetujuan
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Tinjau, sunting, setujui, atau tolak setiap usulan agen sebelum harga resmi dan webhook dieksekusi.
-            Tidak ada perubahan permanen sebelum Anda menekan <span className="font-semibold">Approve</span>.
+            Periksa saran dari asisten AI sebelum harga resmi diubah atau notifikasi dikirim. Tidak ada
+            yang berubah permanen sebelum Anda menekan <span className="font-semibold">Setujui</span>.
           </p>
         </div>
         <button
@@ -220,9 +220,9 @@ export default function HitlPage() {
       {!shopeeConnected ? (
         <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
           <Store className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-          Toko Shopee belum terhubung — opsi sinkron harga otomatis belum aktif.
+          Toko Shopee belum terhubung — opsi ikut perbarui harga Shopee belum aktif.
           <Link href="/shopee" className="font-semibold text-emerald-700 hover:underline">
-            Hubungkan di Integrasi Shopee
+            Hubungkan di halaman Toko Shopee
           </Link>
         </div>
       ) : null}
@@ -263,11 +263,11 @@ export default function HitlPage() {
           <Inbox className="mx-auto h-10 w-10 text-slate-300" aria-hidden />
           <h2 className="mt-3 text-base font-semibold text-slate-800">
             {filter === "PENDING_APPROVAL"
-              ? "Tidak ada proposal yang menunggu persetujuan"
-              : "Belum ada proposal pada filter ini"}
+              ? "Tidak ada usulan yang menunggu persetujuan"
+              : "Belum ada usulan pada filter ini"}
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Jalankan audit settlement dari halaman Dasbor Audit untuk menghasilkan proposal kalibrasi bagi SKU berstatus MARGIN TIDAK SEHAT.
+            Jalankan pemeriksaan dari halaman Dasbor untuk mendapat saran perbaikan bagi produk yang marginnya tidak sehat.
           </p>
         </div>
       ) : (

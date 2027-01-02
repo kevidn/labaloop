@@ -48,22 +48,22 @@ function LogDetails({ log }: { log: AuditLogEntry }) {
       <div className="space-y-1 text-xs text-slate-600">
         <p>
           <span className="font-semibold text-slate-800">{String(d.sku ?? "-")}</span>
-          {" · "}Floor price {formatRupiah(num("old_floor_price"))} →{" "}
+          {" · "}Harga batas aman {formatRupiah(num("old_floor_price"))} →{" "}
           <span className="font-semibold text-emerald-700">{formatRupiah(num("final_floor_price"))}</span>
           {d.proposed_floor_price != null ? (
             <span className="text-slate-400"> (usulan {formatRupiah(num("proposed_floor_price"))})</span>
           ) : null}
         </p>
         <p>
-          HPP efektif {formatRupiah(num("old_hpp_effective"))} → {formatRupiah(num("new_hpp_effective"))}
-          {d.sync_to_internal_web ? " · Web Internal disinkronkan" : " · Web Internal tidak diubah"}
+          Modal setelah biaya {formatRupiah(num("old_hpp_effective"))} → {formatRupiah(num("new_hpp_effective"))}
+          {d.sync_to_internal_web ? " · Situs web toko ikut diperbarui" : " · Situs web toko tidak diubah"}
         </p>
         {d.edited_floor_price != null ? (
-          <p className="text-slate-500">Diedit manusia: floor price {formatRupiah(num("edited_floor_price"))}.</p>
+          <p className="text-slate-500">Diubah manual: harga batas aman {formatRupiah(num("edited_floor_price"))}.</p>
         ) : null}
         {typeof d.new_live_talking_points === "string" && d.new_live_talking_points ? (
           <p className="line-clamp-2 text-slate-500" title={d.new_live_talking_points}>
-            Brief iklan: {d.new_live_talking_points}
+            Naskah iklan: {d.new_live_talking_points}
           </p>
         ) : null}
       </div>
@@ -84,7 +84,7 @@ function LogDetails({ log }: { log: AuditLogEntry }) {
   if (log.action === "WEBHOOKS_DISPATCHED") {
     return (
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        <span className="text-slate-500">Iklan:</span>
+        <span className="text-slate-500">Tim iklan:</span>
         <span className={`rounded-full border px-2 py-0.5 font-medium ${webhookTone(String(d.live_webhook_status ?? ""))}`}>
           {statusLabel(String(d.live_webhook_status ?? "-"))}
         </span>
@@ -125,9 +125,9 @@ function LogDetails({ log }: { log: AuditLogEntry }) {
     const model = typeof d.model === "string" && d.model ? ` (model: ${d.model})` : "";
     return (
       <p className="text-xs text-slate-600">
-        Proposal untuk <span className="font-semibold text-slate-800">{String(d.sku ?? "-")}</span>{" "}
+        Usulan untuk <span className="font-semibold text-slate-800">{String(d.sku ?? "-")}</span>{" "}
         {isRegenerated ? "ditulis ulang dengan AI" : viaAi ? "dibuat dengan AI" : "dibuat"} dengan
-        usulan floor price{" "}
+        usulan harga batas aman{" "}
         <span className="font-semibold text-slate-800">{formatRupiah(num("proposed_floor_price"))}</span>
         {viaAi ? model : ""}.
       </p>
@@ -156,7 +156,7 @@ export default function LogsPage() {
       setLogs(data);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat audit trail.");
+      setError(err instanceof Error ? err.message : "Gagal memuat riwayat.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -188,13 +188,13 @@ export default function LogsPage() {
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-700">
             <FileClock className="h-4 w-4" aria-hidden />
-            Jejak Audit Append-Only
+            Riwayat yang Tidak Bisa Diubah
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Audit Trail &amp; Status Webhook
+            Riwayat Keputusan &amp; Notifikasi
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Riwayat kronologis keputusan manusia, proposal agen, dan bukti pengiriman webhook brief iklan tim.
+            Catatan kronologis keputusan Anda, usulan dari sistem, dan bukti pengiriman notifikasi ke tim iklan.
           </p>
         </div>
         <button
@@ -209,11 +209,11 @@ export default function LogsPage() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryStat label="Total entri" value={String(logs.length)} icon={<FileClock className="h-4 w-4" aria-hidden />} tone="slate" />
-        <SummaryStat label="Keputusan disetujui" value={String(stats.approvals)} icon={<CheckCircle2 className="h-4 w-4" aria-hidden />} tone="emerald" />
-        <SummaryStat label="Proposal ditolak" value={String(stats.rejections)} icon={<XCircle className="h-4 w-4" aria-hidden />} tone="rose" />
+        <SummaryStat label="Total catatan" value={String(logs.length)} icon={<FileClock className="h-4 w-4" aria-hidden />} tone="slate" />
+        <SummaryStat label="Disetujui" value={String(stats.approvals)} icon={<CheckCircle2 className="h-4 w-4" aria-hidden />} tone="emerald" />
+        <SummaryStat label="Ditolak" value={String(stats.rejections)} icon={<XCircle className="h-4 w-4" aria-hidden />} tone="rose" />
         <SummaryStat
-          label="Dispatch webhook gagal"
+          label="Notifikasi gagal"
           value={`${stats.webhookFailures} / ${stats.webhookEntries}`}
           icon={<Webhook className="h-4 w-4" aria-hidden />}
           tone={stats.webhookFailures > 0 ? "amber" : "emerald"}
@@ -234,7 +234,7 @@ export default function LogsPage() {
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-400"
               }`}
             >
-              {actor === "ALL" ? "Semua aktor" : statusLabel(actor)}
+              {actor === "ALL" ? "Semua pelaku" : statusLabel(actor)}
             </button>
           ))}
         </div>
@@ -257,9 +257,9 @@ export default function LogsPage() {
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm">
           <ShieldCheck className="mx-auto h-10 w-10 text-slate-300" aria-hidden />
-          <h2 className="mt-3 text-base font-semibold text-slate-800">Belum ada catatan audit</h2>
+          <h2 className="mt-3 text-base font-semibold text-slate-800">Belum ada catatan</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Setujui atau tolak proposal di Approval Center, lalu keputusan beserta status webhook-nya akan tampil di sini.
+            Setujui atau tolak usulan di halaman Persetujuan, lalu keputusan dan status notifikasinya akan tampil di sini.
           </p>
         </div>
       ) : (
@@ -269,11 +269,11 @@ export default function LogsPage() {
               <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Waktu</th>
-                  <th className="px-4 py-3">Aktor</th>
-                  <th className="px-4 py-3">Aksi</th>
-                  <th className="px-4 py-3">Proposal</th>
+                  <th className="px-4 py-3">Pelaku</th>
+                  <th className="px-4 py-3">Tindakan</th>
+                  <th className="px-4 py-3">Usulan</th>
                   <th className="px-4 py-3">Detail</th>
-                  <th className="px-4 py-3">Status Webhook</th>
+                  <th className="px-4 py-3">Status Notifikasi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -289,7 +289,7 @@ export default function LogsPage() {
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
-                      <span className="font-mono text-xs font-semibold text-slate-800">{log.action}</span>
+                      <span className="text-xs font-semibold text-slate-800">{statusLabel(log.action)}</span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
                       {log.proposal_id != null ? `#${log.proposal_id}` : "—"}
@@ -300,7 +300,7 @@ export default function LogsPage() {
                     <td className="px-4 py-3">
                       <div className="flex flex-col gap-1 text-[11px]">
                         <span className={`inline-flex w-fit rounded-full border px-2 py-0.5 font-medium ${webhookTone(log.live_webhook_status)}`}>
-                          Iklan: {statusLabel(log.live_webhook_status)}
+                          Tim iklan: {statusLabel(log.live_webhook_status)}
                         </span>
                       </div>
                     </td>

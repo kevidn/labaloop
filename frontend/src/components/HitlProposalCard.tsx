@@ -107,7 +107,7 @@ export default function HitlProposalCard({
             <span className="truncate text-sm text-slate-600">{proposal.product_name || "-"}</span>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Proposal #{proposal.id} · Batch #{proposal.batch_id} · dibuat {formatDateTime(proposal.created_at)}
+            Usulan #{proposal.id} · Laporan #{proposal.batch_id} · dibuat {formatDateTime(proposal.created_at)}
           </p>
         </div>
         <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusTone}`}>
@@ -130,7 +130,7 @@ export default function HitlProposalCard({
             </p>
             <dl className="mt-2 space-y-1.5 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500">Floor price</dt>
+                <dt className="text-slate-500">Harga batas aman</dt>
                 <dd className="font-semibold text-slate-800">{formatRupiah(proposal.old_floor_price)}</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -138,7 +138,7 @@ export default function HitlProposalCard({
                 <dd className="font-medium text-slate-700">{formatRupiah(proposal.current_price ?? 0)}</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500">HPP dasar</dt>
+                <dt className="text-slate-500">Modal dasar</dt>
                 <dd className="font-medium text-slate-700">{formatRupiah(proposal.hpp_base ?? 0)}</dd>
               </div>
             </dl>
@@ -146,18 +146,18 @@ export default function HitlProposalCard({
 
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-              Usulan Agen Setelah Koreksi
+              Usulan Setelah Diperbaiki
             </p>
             <dl className="mt-2 space-y-1.5 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-emerald-800/70">Floor price baru</dt>
+                <dt className="text-emerald-800/70">Harga batas aman baru</dt>
                 <dd className="text-base font-bold text-emerald-800">
                   {formatRupiah(proposal.proposed_floor_price)}
                 </dd>
               </div>
               {proposal.final_floor_price != null ? (
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-emerald-800/70">Floor price final</dt>
+                  <dt className="text-emerald-800/70">Harga batas final</dt>
                   <dd className="font-semibold text-emerald-800">{formatRupiah(proposal.final_floor_price)}</dd>
                 </div>
               ) : null}
@@ -168,7 +168,7 @@ export default function HitlProposalCard({
         <div className="rounded-xl border border-slate-200 p-3.5">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
             <Package className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-            Paket Bundling
+            Paket Hemat
           </p>
           <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
             {proposal.proposed_bundle || "-"}
@@ -178,7 +178,7 @@ export default function HitlProposalCard({
         <div className="rounded-xl border border-slate-200 p-3.5">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
             <Megaphone className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-            Brief Generate Video Iklan AI
+            Naskah Video Iklan AI
           </p>
           <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
             {proposal.live_talking_points || "-"}
@@ -187,7 +187,7 @@ export default function HitlProposalCard({
 
         {!isPending && proposal.status === "APPROVED" ? (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-            <span className="font-medium text-slate-600">Webhook tim iklan:</span>
+            <span className="font-medium text-slate-600">Notifikasi tim iklan:</span>
             <span className={`rounded-full border px-2 py-0.5 font-medium ${webhookTone(proposal.live_webhook_status)}`}>
               {statusLabel(proposal.live_webhook_status)}
             </span>
@@ -211,7 +211,7 @@ export default function HitlProposalCard({
               Mode Sunting &amp; Setujui
             </p>
             <label className="block text-sm">
-              <span className="font-medium text-slate-700">Floor price final (Rp)</span>
+              <span className="font-medium text-slate-700">Harga batas aman final (Rp)</span>
               <input
                 type="number"
                 min={1}
@@ -222,7 +222,7 @@ export default function HitlProposalCard({
               />
             </label>
             <label className="block text-sm">
-              <span className="font-medium text-slate-700">Brief generate video iklan AI</span>
+              <span className="font-medium text-slate-700">Naskah video iklan AI</span>
               <textarea
                 rows={3}
                 value={talkingPoints}
@@ -247,7 +247,7 @@ export default function HitlProposalCard({
               />
             </label>
             <p className="text-xs text-rose-700">
-              Menolak proposal tidak mengubah harga produk dan tidak mengirim webhook apa pun.
+              Menolak usulan tidak mengubah harga produk dan tidak mengirim notifikasi apa pun.
             </p>
           </div>
         ) : null}
@@ -264,10 +264,10 @@ export default function HitlProposalCard({
               <span>
                 <span className="inline-flex items-center gap-1 font-medium">
                   <Globe className="h-3.5 w-3.5 text-slate-500" aria-hidden />
-                  Ikut sinkronkan harga ini ke Web Internal
+                  Ikut perbarui harga di Situs Web Toko
                 </span>
                 <span className="block text-xs text-slate-500">
-                  Tidak wajib dicentang (default: tidak dicentang). Hanya dicentang manual jika Anda ingin harga situs web internal ikut diperbarui.
+                  Tidak wajib. Centang jika harga di situs web toko juga ingin ikut diperbarui.
                 </span>
               </span>
             </label>
@@ -292,16 +292,16 @@ export default function HitlProposalCard({
                 <span className="block text-xs text-slate-500">
                   {shopeeConnected ? (
                     <>
-                      Mengirim floor price final ke listing Shopee yang sudah dipetakan saat proposal disetujui.
-                      Tidak wajib dicentang.
+                      Mengirim harga batas aman final ke lapak Shopee yang sudah terhubung saat usulan
+                      disetujui. Tidak wajib dicentang.
                     </>
                   ) : (
                     <>
                       Toko Shopee belum terhubung.{" "}
                       <Link href="/shopee" className="font-semibold text-emerald-700 hover:underline">
-                        Hubungkan di halaman Integrasi Shopee
+                        Hubungkan dulu di halaman Toko Shopee
                       </Link>{" "}
-                      untuk mengaktifkan opsi ini.
+                      untuk mengaktifkan pilihan ini.
                     </>
                   )}
                 </span>
@@ -318,7 +318,7 @@ export default function HitlProposalCard({
                     className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
-                    Approve
+                    Setujui
                   </button>
                   <button
                     type="button"
@@ -327,7 +327,7 @@ export default function HitlProposalCard({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Pencil className="h-4 w-4" aria-hidden />
-                    Edit &amp; Approve
+                    Ubah &amp; Setujui
                   </button>
                   <button
                     type="button"
@@ -345,7 +345,7 @@ export default function HitlProposalCard({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <X className="h-4 w-4" aria-hidden />
-                    Reject
+                    Tolak
                   </button>
                 </>
               ) : (

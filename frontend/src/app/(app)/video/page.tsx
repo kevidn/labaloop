@@ -57,7 +57,7 @@ export default function VideoPage() {
       });
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat data video.");
+      setError(err instanceof Error ? err.message : "Gagal memuat data video iklan.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -98,8 +98,8 @@ export default function VideoPage() {
   async function generateFor(sku: string) {
     if (!sku || creatingSku !== null) return;
     const confirmed = window.confirm(
-      `Render video AI 5 detik memakai saldo Kenari (estimasi ${formatRupiah(VIDEO_AI_EST_COST_IDR)}). ` +
-        "Jika AI gagal atau saldo kurang, video ditampilkan sebagai simulasi tanpa biaya. Lanjutkan?",
+      `Buat video iklan AI 5 detik? Estimasi biaya ${formatRupiah(VIDEO_AI_EST_COST_IDR)} dipotong dari saldo AI. ` +
+        "Kalau gagal atau saldo kurang, video ditampilkan sebagai simulasi gratis. Lanjutkan?",
     );
     if (!confirmed) return;
     setCreatingSku(sku);
@@ -109,7 +109,7 @@ export default function VideoPage() {
       setJobs((prev) => [job, ...prev.filter((item) => item.id !== job.id)]);
       setNow(Date.now());
       if (!job.is_simulation) {
-        setBanner({ tone: "success", text: `Video AI untuk ${job.sku} sedang dirender.` });
+        setBanner({ tone: "success", text: `Video AI untuk ${job.sku} sedang dibuat.` });
       } else if (job.error) {
         setBanner({ tone: "error", text: job.error });
       } else {
@@ -118,7 +118,7 @@ export default function VideoPage() {
     } catch (err) {
       setBanner({
         tone: "error",
-        text: err instanceof Error ? err.message : "Gagal membuat job video.",
+        text: err instanceof Error ? err.message : "Gagal membuat video iklan.",
       });
     } finally {
       setCreatingSku(null);
@@ -137,13 +137,12 @@ export default function VideoPage() {
             Studio Iklan AI
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Studio Video AI
+            Video Iklan AI
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Buat video iklan dari foto produk dan brief generate video iklan AI. Render memakai
-            AI Kenari dan dibayar dari saldo (estimasi {formatRupiah(VIDEO_AI_EST_COST_IDR)} per
-            video 5 detik). Bila gagal atau saldo kurang, video ditampilkan sebagai simulasi tanpa
-            biaya.
+            Buat video iklan dari foto produk dan naskah yang sudah disiapkan. Biaya AI sekitar{" "}
+            {formatRupiah(VIDEO_AI_EST_COST_IDR)} per video 5 detik. Kalau gagal atau saldo kurang,
+            video ditampilkan sebagai simulasi gratis.
           </p>
         </div>
         <button
@@ -191,10 +190,10 @@ export default function VideoPage() {
           Buat Video
         </h2>
         <p className="mt-0.5 text-xs text-slate-500">
-          Brief diambil otomatis dari proposal terbaru di Approval Center; bila belum ada, dipakai
-          brief bawaan dari nama produk dan floor price.{" "}
+          Naskah diambil otomatis dari usulan terbaru di Halaman Persetujuan; bila belum ada, dipakai
+          naskah bawaan dari nama produk dan harga batas aman.{" "}
           <Link href="/hitl" className="font-semibold text-emerald-700 hover:underline">
-            Atur brief di Approval Center
+            Atur naskah di Halaman Persetujuan
           </Link>
           .
         </p>
@@ -230,7 +229,7 @@ export default function VideoPage() {
             ) : (
               <Film className="h-4 w-4" aria-hidden />
             )}
-            Generate Video
+            Buat Video Iklan
           </button>
         </div>
         {!loading && products.length > 0 && hasPhotoProducts.length === 0 ? (
@@ -256,7 +255,7 @@ export default function VideoPage() {
             <Clapperboard className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
             <p className="mt-2 text-sm font-semibold text-slate-700">Belum ada video.</p>
             <p className="mt-1 text-xs text-slate-500">
-              Pilih produk berfoto lalu klik Generate Video.
+              Pilih produk yang sudah berfoto, lalu klik Buat Video Iklan.
             </p>
           </div>
         ) : (
@@ -314,7 +313,7 @@ export default function VideoPage() {
                     <div className="space-y-2 px-4 py-5">
                       <div className="flex items-center gap-2 text-xs text-slate-500">
                         <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-600" aria-hidden />
-                        Sedang dirender oleh AI (biasanya 1–3 menit)…
+                        Sedang dibuat AI (biasanya 1–3 menit)…
                       </div>
                       {job.provider_model ? (
                         <p className="text-[11px] text-slate-400">Model: {job.provider_model}</p>
@@ -325,7 +324,7 @@ export default function VideoPage() {
                   {failed ? (
                     <div className="space-y-3 px-4 py-5">
                       <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
-                        {job.error || "Render video AI gagal."}
+                        {job.error || "Pembuatan video iklan gagal."}
                       </div>
                       <button
                         type="button"
@@ -354,7 +353,7 @@ export default function VideoPage() {
                           Video AI
                         </span>
                         {job.provider_model ? (
-                          <span className="text-[11px] text-slate-500">{job.provider_model}</span>
+                          <span className="text-[11px] text-slate-500">Model: {job.provider_model}</span>
                         ) : null}
                       </div>
                       <p className="max-h-32 overflow-y-auto whitespace-pre-line px-4 py-3 text-xs leading-relaxed text-slate-600">

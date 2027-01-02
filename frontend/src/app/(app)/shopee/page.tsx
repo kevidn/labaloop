@@ -21,14 +21,14 @@ export default async function ShopeePage({
       <div>
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-700">
           <Store className="h-4 w-4" aria-hidden />
-          Integrasi Marketplace
+          Mengatur Marketplace
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Toko Shopee
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-          Hubungkan toko Shopee lewat Open Platform resmi, tarik penjualan untuk
-          diaudit, petakan SKU, dan kirim harga baru setelah proposal disetujui.
+          Hubungkan toko Shopee Anda, tarik data penjualan untuk dicek untungnya, cocokkan produk,
+          dan kirim harga baru setelah usulan disetujui.
         </p>
       </div>
 

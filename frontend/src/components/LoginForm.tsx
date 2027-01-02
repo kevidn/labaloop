@@ -21,18 +21,18 @@ type Mode = "login" | "register";
 const HIGHLIGHTS = [
   {
     icon: Wallet,
-    title: "Audit deterministik",
-    text: "Hitung HPP efektif, selisih komisi, ongkir, dan retur tanpa menebak.",
+    title: "Hitungan pasti",
+    text: "Modal, komisi, ongkir, dan retur dihitung sistem — bukan dikira-kira.",
   },
   {
     icon: ShieldCheck,
-    title: "Persetujuan manusia",
-    text: "Setiap perubahan floor price dan webhook menunggu keputusan Anda.",
+    title: "Anda yang memutuskan",
+    text: "Setiap perubahan harga dan pengiriman notifikasi menunggu persetujuan Anda.",
   },
   {
     icon: Store,
-    title: "Sinkron ke Shopee",
-    text: "Tarik penjualan dan perbarui harga toko setelah proposal disetujui.",
+    title: "Terhubung ke Shopee",
+    text: "Tarik data penjualan dan perbarui harga toko setelah usulan disetujui.",
   },
 ];
 
@@ -109,12 +109,12 @@ export default function LoginForm({
             <LabaLoopLogo className="h-8 w-auto text-white" />
           </Link>
           <h1 className="mt-8 max-w-lg text-4xl font-bold leading-tight tracking-tight">
-            Tutup kebocoran margin dari settlement sampai generate video iklan AI.
+            Pastikan setiap penjualan benar-benar untung — dari laporan sampai video iklan.
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-slate-300">
-            LabaLoop mengaudit data penjualan marketplace Anda, menemukan SKU
-            yang diam-diam merugi, lalu menjaga harga tetap aman setelah Anda
-            menyetujuinya.
+            LabaLoop memeriksa laporan penjualan marketplace Anda, menunjukkan produk
+            mana yang diam-diam rugi, lalu membantu menjaga harga tetap aman setelah Anda
+            setujui.
           </p>
           <div className="mt-10 space-y-4">
             {HIGHLIGHTS.map((item) => {
@@ -165,15 +165,15 @@ export default function LoginForm({
             </h2>
             <p className="mt-1.5 text-sm text-slate-400">
               {mode === "login"
-                ? "Masuk untuk melanjutkan audit dan approval."
-                : "Akun pertama yang mendaftar otomatis menjadi admin platform."}
+                ? "Masuk untuk melanjutkan pemeriksaan dan persetujuan."
+                : "Akun pertama yang mendaftar otomatis menjadi admin."}
             </p>
 
             {!configured ? (
               <div className="mt-5 flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-3 text-sm text-amber-200">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 <span>
-                  Supabase belum dikonfigurasi. Isi{" "}
+                  Supabase belum terhubung. Isi{" "}
                   <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">
                     NEXT_PUBLIC_SUPABASE_URL
                   </code>{" "}
@@ -258,7 +258,7 @@ export default function LoginForm({
                 ) : (
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 )}
-                {mode === "login" ? "Masuk ke Dashboard" : "Daftar Sekarang"}
+                {mode === "login" ? "Masuk" : "Buat Akun"}
               </button>
             </form>
 

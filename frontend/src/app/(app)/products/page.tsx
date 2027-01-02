@@ -113,8 +113,8 @@ export default function ProductsPage() {
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Produk</h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Daftar SKU, HPP, stok, dan foto produk yang siap dipakai untuk generate video iklan AI.
-            Foto maksimal 5MB (JPG, PNG, atau WebP).
+            Daftar produk, modal, stok, dan foto — siap dipakai untuk membuat video iklan AI.
+            Ukuran foto maksimal 5 MB (JPG, PNG, atau WebP).
           </p>
         </div>
         <button
@@ -215,7 +215,7 @@ export default function ProductsPage() {
             <ImageIcon className="mx-auto h-8 w-8 text-slate-300" aria-hidden />
             <p className="mt-2 text-sm font-semibold text-slate-700">Belum ada produk.</p>
             <p className="mt-1 text-xs text-slate-500">
-              Sinkronkan katalog dari Integrasi Shopee atau tambahkan produk terlebih dahulu.
+              Sinkronkan katalog dari halaman Toko Shopee atau tambahkan produk terlebih dahulu.
             </p>
           </div>
         ) : (
@@ -226,10 +226,10 @@ export default function ProductsPage() {
                   <th className="px-4 py-3">Foto</th>
                   <th className="px-4 py-3">SKU</th>
                   <th className="px-4 py-3">Nama</th>
-                  <th className="px-4 py-3 text-right">HPP</th>
+                  <th className="px-4 py-3 text-right">Modal</th>
                   <th className="px-4 py-3 text-right">Stok</th>
-                  <th className="px-4 py-3 text-right">Harga</th>
-                  <th className="px-4 py-3 text-right">Floor Price</th>
+                  <th className="px-4 py-3 text-right">Harga Jual</th>
+                  <th className="px-4 py-3 text-right">Harga Batas Aman</th>
                   <th className="px-4 py-3">Aksi</th>
                 </tr>
               </thead>

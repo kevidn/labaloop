@@ -22,16 +22,16 @@ import { LabaLoopMark } from "@/components/LabaLoopLogo";
 import { logoutUser, type AuthUser } from "@/lib/api";
 
 const MAIN_NAV_ITEMS = [
-  { href: "/dashboard", label: "Dasbor Audit", icon: LayoutDashboard },
-  { href: "/hitl", label: "Approval Center", icon: ShieldCheck },
+  { href: "/dashboard", label: "Dasbor", icon: LayoutDashboard },
+  { href: "/hitl", label: "Persetujuan", icon: ShieldCheck },
   { href: "/products", label: "Produk", icon: Package },
-  { href: "/video", label: "Video", icon: Clapperboard },
-  { href: "/logs", label: "Audit Trail", icon: ScrollText },
+  { href: "/video", label: "Video Iklan", icon: Clapperboard },
+  { href: "/logs", label: "Riwayat", icon: ScrollText },
 ];
 
 const SECONDARY_NAV_ITEMS = [
-  { href: "/shopee", label: "Integrasi Shopee", icon: Store },
-  { href: "/internal-web", label: "Web Internal", icon: Globe },
+  { href: "/shopee", label: "Toko Shopee", icon: Store },
+  { href: "/internal-web", label: "Situs Web Toko", icon: Globe },
 ];
 
 export default function Sidebar({ user }: { user: AuthUser }) {
@@ -45,7 +45,7 @@ export default function Sidebar({ user }: { user: AuthUser }) {
   }, [pathname]);
 
   const secondaryItems = user.role === "admin"
-    ? [...SECONDARY_NAV_ITEMS, { href: "/admin", label: "Kelola Pengguna", icon: Users }]
+    ? [...SECONDARY_NAV_ITEMS, { href: "/admin", label: "Pengguna", icon: Users }]
     : SECONDARY_NAV_ITEMS;
 
   async function handleLogout() {
@@ -96,7 +96,7 @@ export default function Sidebar({ user }: { user: AuthUser }) {
                 LabaLoop
               </span>
               <span className="block text-[11px] font-medium text-slate-500">
-                Settlement → Studio Iklan AI
+                Cek untung sebelum live
               </span>
             </span>
           </Link>
@@ -179,7 +179,7 @@ export default function Sidebar({ user }: { user: AuthUser }) {
                       : "bg-slate-200 text-slate-600"
                   }`}
                 >
-                  {user.role}
+                  {user.role === "admin" ? "Admin" : "Pengguna"}
                 </span>
                 <span className="truncate">{user.email}</span>
               </p>

@@ -12,7 +12,7 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
-        Belum ada data audit. Jalankan audit dari unggahan CSV/JSON atau data simulasi demo.
+        Belum ada data. Muat data simulasi demo atau unggah laporan pencairan (.csv/.json) untuk mulai memeriksa.
       </div>
     );
   }
@@ -23,14 +23,14 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
         <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
           <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-4 py-3">SKU / Produk</th>
-              <th className="px-4 py-3 text-right">Qty</th>
+              <th className="px-4 py-3">Produk</th>
+              <th className="px-4 py-3 text-right">Jumlah</th>
               <th className="px-4 py-3 text-right">Harga Jual</th>
-              <th className="px-4 py-3 text-right">HPP Dasar</th>
-              <th className="px-4 py-3 text-right">Komisi Aktual / Ekspektasi</th>
+              <th className="px-4 py-3 text-right">Modal Dasar</th>
+              <th className="px-4 py-3 text-right">Komisi (dipotong / wajar)</th>
               <th className="px-4 py-3 text-right">Ongkir + Retur</th>
-              <th className="px-4 py-3 text-right">Laba Bersih Riil</th>
-              <th className="px-4 py-3 text-right">Margin</th>
+              <th className="px-4 py-3 text-right">Laba Bersih Sebenarnya</th>
+              <th className="px-4 py-3 text-right">Sisa Untung</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-2 py-3" aria-label="Detail" />
             </tr>
@@ -71,7 +71,7 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
                   <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">
                     <div>{formatRupiah(item.platform_fee_actual)}</div>
                     <div className="text-xs text-slate-400">
-                      eksp. {formatRupiah(item.platform_fee_expected)}
+                      seharusnya {formatRupiah(item.platform_fee_expected)}
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">
@@ -112,7 +112,7 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
                       ) : (
                         <TrendingUp className="h-3.5 w-3.5" aria-hidden />
                       )}
-                      {isLoss ? "MARGIN TIDAK SEHAT" : "MARGIN SEHAT"}
+                      {isLoss ? "Margin Tidak Sehat" : "Margin Sehat"}
                     </span>
                   </td>
                   <td className="px-2 py-3 text-slate-400">
@@ -125,8 +125,8 @@ export default function AuditSkuTable({ items, onSelect }: AuditSkuTableProps) {
         </table>
       </div>
       <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-2 text-[11px] text-slate-500">
-        Klik baris SKU untuk melihat rincian perhitungan &amp; rekomendasi agen. Status{" "}
-        <span className="font-semibold text-rose-600">MARGIN TIDAK SEHAT</span> = laba bersih ≤ Rp0 atau margin bersih &lt; 5%.
+        Klik baris produk untuk melihat rincian perhitungan &amp; saran. Produk berstatus{" "}
+        <span className="font-semibold text-rose-600">Margin Tidak Sehat</span> jika laba bersih ≤ Rp0 atau sisa untung di bawah 5%.
       </div>
     </div>
   );

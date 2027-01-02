@@ -12,9 +12,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "LabaLoop — Closed-Loop Settlement-to-Ad Studio",
+  title: "LabaLoop — Cek Untung Sebelum Live",
   description:
-    "Audit pencairan dana settlement marketplace, temukan SKU dengan margin tidak sehat, lalu kunci floor price dan generate video iklan AI.",
+    "Periksa laporan pencairan marketplace, temukan produk yang diam-diam rugi, atur harga aman, dan buat video iklan AI dengan persetujuan Anda.",
   applicationName: "LabaLoop",
   manifest: "/manifest.json",
   appleWebApp: {

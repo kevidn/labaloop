@@ -16,14 +16,14 @@ export default async function AdminPage() {
       <div>
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-700">
           <Users className="h-4 w-4" aria-hidden />
-          Area Admin
+          Admin
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Kelola Pengguna Platform
+          Kelola Pengguna
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-          Lihat seluruh akun LabaLoop dan atur peran admin atau user biasa. Data
-          audit setiap pengguna tetap terisolasi sesuai pemiliknya.
+          Lihat semua akun LabaLoop dan atur siapa yang menjadi admin. Data setiap
+          pengguna tetap terpisah dan hanya terlihat oleh pemiliknya.
         </p>
       </div>
 

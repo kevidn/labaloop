@@ -49,7 +49,7 @@ export default function InternalWebPage() {
       setItems(data);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat item Web Internal.");
+      setError(err instanceof Error ? err.message : "Gagal memuat produk situs web toko.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -69,7 +69,7 @@ export default function InternalWebPage() {
       const feed = await fetchInternalWebPublicFeed();
       setPreviewJson(JSON.stringify(feed, null, 2));
     } catch (err) {
-      setPreviewError(err instanceof Error ? err.message : "Gagal memuat pratinjau feed JSON.");
+      setPreviewError(err instanceof Error ? err.message : "Gagal memuat pratinjau data.");
     } finally {
       setPreviewLoading(false);
     }
@@ -89,7 +89,7 @@ export default function InternalWebPage() {
     setItems((prev) => prev.map((item) => (item.sku === updated.sku ? updated : item)));
     setBanner({
       tone: "success",
-      text: `Item ${updated.sku} berhasil disimpan.${updated.below_floor_warning ? " Perhatian: harga web internal masih di bawah floor price." : ""}`,
+      text: `Produk ${updated.sku} berhasil disimpan.${updated.below_floor_warning ? " Perhatian: harga di situs toko masih di bawah harga batas aman." : ""}`,
     });
   }
 
@@ -99,14 +99,14 @@ export default function InternalWebPage() {
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600">
             <Globe className="h-4 w-4" aria-hidden />
-            Fitur Sampingan
+            Fitur Tambahan
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Editor Web Internal
+            Situs Web Toko
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Kelola judul tampilan, harga, lencana promo, deskripsi singkat, dan status tayang etalase web toko.
-            Modul ini terpisah dari alur operasional marketplace dan hanya ikut tersinkron saat Anda mencentang opsinya di Approval Center.
+            Atur nama, harga, label promo, deskripsi singkat, dan status tayang produk di situs web toko Anda.
+            Bagian ini terpisah dari marketplace dan hanya ikut diperbarui saat Anda mencentang pilihannya di Halaman Persetujuan.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +125,7 @@ export default function InternalWebPage() {
             className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
           >
             <Code2 className="h-4 w-4" aria-hidden />
-            Lihat Pratinjau Feed JSON
+            Lihat Data untuk Situs Toko
           </button>
         </div>
       </div>
@@ -164,9 +164,9 @@ export default function InternalWebPage() {
       ) : items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm">
           <Globe className="mx-auto h-10 w-10 text-slate-300" aria-hidden />
-          <h2 className="mt-3 text-base font-semibold text-slate-800">Belum ada item web internal</h2>
+          <h2 className="mt-3 text-base font-semibold text-slate-800">Belum ada produk di situs web toko</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-            Centang opsi sinkronisasi di Approval Center atau hubungkan item dengan produk terdaftar.
+            Centang pilihan situs web toko di Halaman Persetujuan atau sambungkan produk yang sudah terdaftar.
           </p>
         </div>
       ) : (
@@ -187,7 +187,7 @@ export default function InternalWebPage() {
           className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45 p-4 backdrop-blur-sm sm:items-center"
           role="dialog"
           aria-modal="true"
-          aria-label="Pratinjau feed JSON Web Internal"
+          aria-label="Pratinjau data situs web toko"
           onClick={() => setPreviewOpen(false)}
         >
           <div
@@ -196,10 +196,10 @@ export default function InternalWebPage() {
           >
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Pratinjau Feed JSON Publik</h3>
+                <h3 className="text-base font-bold text-slate-900">Pratinjau Data Situs Toko (JSON)</h3>
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                  GET /api/v1/internal-web/public-feed · hanya item berstatus tayang
+                  Hanya produk yang sedang tayang yang muncul di sini
                 </p>
               </div>
               <button
@@ -215,7 +215,7 @@ export default function InternalWebPage() {
               {previewLoading ? (
                 <div className="flex items-center gap-2 text-sm text-slate-300">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                  Memuat feed…
+                  Memuat data…
                 </div>
               ) : previewError ? (
                 <p className="text-sm text-rose-300">{previewError}</p>
@@ -226,7 +226,7 @@ export default function InternalWebPage() {
               )}
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3">
-              <span className="text-xs text-slate-500">Data siap dikonsumsi situs web toko.</span>
+              <span className="text-xs text-slate-500">Data siap dipakai oleh situs web toko.</span>
               <button
                 type="button"
                 onClick={copyPreview}
@@ -272,11 +272,11 @@ function InternalWebItemCard({
   async function handleSave() {
     const price = Number(webPrice);
     if (!displayTitle.trim()) {
-      onError(`Judul tampilan untuk ${item.sku} tidak boleh kosong.`);
+      onError(`Nama tampilan untuk ${item.sku} tidak boleh kosong.`);
       return;
     }
     if (!Number.isFinite(price) || price <= 0) {
-      onError(`Harga web internal untuk ${item.sku} harus lebih besar dari 0.`);
+      onError(`Harga di situs toko untuk ${item.sku} harus lebih besar dari 0.`);
       return;
     }
     setSaving(true);
@@ -332,7 +332,7 @@ function InternalWebItemCard({
           </p>
         </div>
         <div className="text-right text-xs text-slate-500">
-          <p>Floor price</p>
+          <p>Harga batas aman</p>
           <p className="font-semibold text-slate-800">{formatRupiah(item.floor_price ?? 0)}</p>
         </div>
       </header>
@@ -371,7 +371,7 @@ function InternalWebItemCard({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-medium text-slate-600">
-            Harga web internal (Rp)
+            Harga di situs toko (Rp)
             <input
               type="number"
               min={1}
@@ -381,7 +381,7 @@ function InternalWebItemCard({
             />
           </label>
           <label className="block text-xs font-medium text-slate-600">
-            Lencana promo
+            Label promo
             <input
               type="text"
               maxLength={50}
@@ -407,7 +407,7 @@ function InternalWebItemCard({
           <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             <span>
-              Harga web internal di bawah floor price ({formatRupiah(item.floor_price ?? 0)}). Peringatan ini tidak memblokir penyimpanan.
+              Harga di situs toko masih di bawah harga batas aman ({formatRupiah(item.floor_price ?? 0)}). Peringatan ini tidak menghalangi penyimpanan.
             </span>
           </div>
         ) : null}
@@ -420,7 +420,7 @@ function InternalWebItemCard({
               onChange={(event) => setIsPublished(event.target.checked)}
               className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
             />
-            Tayangkan di web internal
+            Tampilkan di situs toko
           </label>
           <button
             type="button"
@@ -433,7 +433,7 @@ function InternalWebItemCard({
           </button>
         </div>
         <p className="text-[11px] text-slate-400">
-          Terakhir sinkron: {formatDateTime(item.last_synced_at)}
+          Terakhir diperbarui: {formatDateTime(item.last_synced_at)}
         </p>
       </div>
     </article>

@@ -24,51 +24,51 @@ const NAV_LINKS = [
 
 const PROBLEMS = [
   {
-    title: "Selisih biaya tersembunyi",
+    title: "Biaya tersembunyi",
     description:
-      "Kelebihan komisi, selisih ongkir, dan biaya retur menumpuk tanpa terlihat di laporan ringkas.",
+      "Komisi berlebih, selisih ongkir, dan biaya retur menumpuk tanpa terlihat di laporan ringkas.",
     icon: TrendingDown,
   },
   {
-    title: "Margin tipis, diskon agresif",
+    title: "Margin tipis, diskon terlalu besar",
     description:
-      "SKU dengan margin di bawah 5% tetap ikut promo diskon dan berubah menjadi kerugian.",
+      "Produk dengan untung di bawah 5% tetap ikut promo diskon dan berubah jadi rugi.",
     icon: BadgePercent,
   },
   {
-    title: "Data tersebar",
+    title: "Data tercecer",
     description:
-      "Settlement, harga, dan stok tersebar di spreadsheet dan chat. Tidak ada satu sumber kebenaran.",
+      "Laporan pencairan, harga, dan stok tersebar di spreadsheet dan chat. Tidak ada satu sumber yang bisa dipercaya.",
     icon: Globe,
   },
   {
     title: "Keputusan terlambat",
     description:
-      "Audit manual baru selesai setelah promo berikutnya sudah berjalan.",
+      "Pemeriksaan manual baru selesai setelah promo berikutnya sudah berjalan.",
     icon: Clock,
   },
 ];
 
 const SOLUTIONS = [
   {
-    tag: "Audit deterministik",
+    tag: "Hitungan pasti",
     title: "Angka dihitung, bukan dikira-kira",
     description:
-      "Unggah CSV atau JSON settlement. Sistem menghitung HPP efektif, laba bersih riil, selisih biaya, dan status margin setiap SKU tanpa halusinasi angka.",
+      "Unggah laporan pencairan format CSV atau JSON. Sistem menghitung modal setelah biaya, laba bersih sebenarnya, selisih biaya, dan status margin tiap produk — tanpa menebak.",
     icon: Wallet,
   },
   {
-    tag: "Human-in-the-loop",
-    title: "Rekomendasi agen, keputusan manusia",
+    tag: "Keputusan di tangan Anda",
+    title: "Saran dari AI, keputusan dari Anda",
     description:
-      "Agen AI dengan fallback deterministik menyusun floor price, paket bundling, dan brief generate video iklan AI di Approval Center.",
+      "Asisten AI menyiapkan harga batas aman, paket hemat, dan naskah video iklan di halaman Persetujuan. Kalau AI sedang tidak tersedia, sistem tetap memberi saran cadangan.",
     icon: ShieldCheck,
   },
   {
-    tag: "Closed loop",
-    title: "Generate video iklan AI setelah disetujui",
+    tag: "Tindak lanjut otomatis",
+    title: "Video iklan AI siap setelah Anda setujui",
     description:
-      "Setujui proposal, lalu brief generate video iklan AI dikirim otomatis ke kanal tim Anda.",
+      "Setujui usulan, lalu naskah dan video iklan AI diproses otomatis. Harga di toko juga bisa ikut diperbarui.",
     icon: Megaphone,
   },
 ];
@@ -77,33 +77,33 @@ const STEPS = [
   {
     number: "01",
     code: "Unggah",
-    title: "Masukkan data settlement",
+    title: "Masukkan laporan pencairan",
     description:
-      "Unggah file settlement CSV/JSON maksimal 5 MB atau pakai data simulasi demo yang sudah tersedia.",
+      "Unggah file CSV atau JSON maksimal 5 MB, atau pakai data simulasi demo yang sudah tersedia.",
     icon: Upload,
   },
   {
     number: "02",
-    code: "Audit",
-    title: "Deteksi SKU bermasalah",
+    code: "Periksa",
+    title: "Temukan produk bermasalah",
     description:
-      "Sistem menghitung metrik tiap SKU dan menandai yang berstatus MARGIN_TIDAK_SEHAT beserta selisih biayanya.",
+      "Sistem menghitung laba tiap produk dan menandai yang marginnya tidak sehat beserta selisih biayanya.",
     icon: Sparkles,
   },
   {
     number: "03",
-    code: "Proposal",
-    title: "Susun rekomendasi",
+    code: "Saran",
+    title: "Siapkan saran perbaikan",
     description:
-      "Agen atau fallback deterministik membuat proposal floor price, bundling, dan brief generate video iklan AI berstatus PENDING_APPROVAL.",
+      "Asisten AI atau sistem cadangan menyusun harga batas aman, paket hemat, dan naskah video iklan yang menunggu persetujuan Anda.",
     icon: FileWarning,
   },
   {
     number: "04",
     code: "Setujui",
-    title: "Setujui lalu kirim guardrail",
+    title: "Setujui, lalu biarkan sistem bekerja",
     description:
-      "Manusia menyetujui atau menolak. Brief generate video iklan AI hanya dikirim setelah proposal disetujui.",
+      "Anda bisa menyetujui, mengubah, atau menolak. Harga toko, notifikasi tim, dan video iklan baru diproses setelah disetujui.",
     icon: CheckCircle2,
   },
 ];
@@ -352,20 +352,20 @@ export default function LandingPage() {
                   05
                 </span>
                 <p className="mb-1.5 border-l border-white/15 pl-4 text-sm leading-snug text-muted">
-                  SKU demo siap diaudit tanpa upload file.
+                  produk contoh siap dicek tanpa upload file.
                 </p>
               </div>
             </div>
             <div className="mt-8 border-t border-white/10 px-0 pt-8 sm:mt-0 sm:border-l sm:border-t-0 sm:px-8 sm:pt-0">
               <p className="text-xs font-medium uppercase tracking-[0.06em] text-mint">
-                Anti-halusinasi
+                Hitungan pasti
               </p>
               <div className="mt-3 flex items-end gap-5">
                 <span className="text-[56px] font-light leading-none tracking-[-0.02em]">
                   100%
                 </span>
                 <p className="mb-1.5 border-l border-white/15 pl-4 text-sm leading-snug text-muted">
-                  angka uang dihitung modul deterministik.
+                  semua angka dihitung sistem dengan rumus yang jelas.
                 </p>
               </div>
             </div>
@@ -378,7 +378,7 @@ export default function LandingPage() {
                   2
                 </span>
                 <p className="mb-1.5 border-l border-white/15 pl-4 text-sm leading-snug text-muted">
-                  webhook: brief video iklan AI.
+                  tindakan otomatis setelah disetujui: notifikasi &amp; naskah video iklan.
                 </p>
               </div>
             </div>
@@ -395,12 +395,12 @@ export default function LandingPage() {
           >
             <p className="text-sm font-medium tracking-[0.02em] text-mint">01 · Masalah</p>
             <h2 className="mt-5 max-w-3xl text-[clamp(2rem,3.89vw,3.5rem)] font-book leading-[1.02] tracking-[-0.02em]">
-              Kebocoran margin terjadi{" "}
+              Laba bocor diam-diam{" "}
               <span className="text-muted">sebelum Anda menyadarinya.</span>
             </h2>
             <p className="mt-5 max-w-2xl text-lg leading-[1.5] text-muted">
-              Promo berganti tiap minggu, tetapi data settlement baru datang belakangan. Di
-              celah itulah kerugian kecil menumpuk menjadi masalah besar.
+              Promo berganti tiap minggu, tetapi laporan pencairan baru datang belakangan. Di
+              celah itulah kerugian kecil menumpuk jadi masalah besar.
             </p>
 
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -428,7 +428,7 @@ export default function LandingPage() {
             <div className="mt-10 flex flex-col gap-2 border-l-2 border-mint pl-5 sm:flex-row sm:items-baseline sm:gap-4">
               <span className="shrink-0 text-sm font-medium text-mint">Hasilnya</span>
               <p className="text-lg leading-relaxed text-white/90">
-                Biaya lebih tinggi, keputusan lebih lambat, dan masalah baru ketahuan setelah
+                Biaya membengkak, keputusan melambat, dan masalah baru ketahuan setelah
                 terlambat.
               </p>
             </div>
@@ -446,12 +446,12 @@ export default function LandingPage() {
           >
             <p className="text-sm font-medium tracking-[0.02em] text-mint">02 · Solusi</p>
             <h2 className="mt-5 max-w-3xl text-[clamp(2rem,3.89vw,3.5rem)] font-book leading-[1.02] tracking-[-0.02em]">
-              Satu alur yang mengubah settlement{" "}
-              <span className="text-muted">menjadi video iklan AI.</span>
+              Satu alur, dari laporan pencairan{" "}
+              <span className="text-muted">sampai video iklan siap tayang.</span>
             </h2>
             <p className="mt-5 max-w-2xl text-lg leading-[1.5] text-muted">
-              Tiga lapisan yang saling menutup: angka dihitung deterministik, rekomendasi disusun
-              agen, dan eksekusi tetap di tangan manusia.
+              Tiga bagian yang saling melengkapi: angka dihitung pasti, saran disusun asisten
+              AI, dan keputusan tetap di tangan Anda.
             </p>
 
             <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -494,8 +494,8 @@ export default function LandingPage() {
           <div className="mx-auto max-w-[1200px] px-6 md:px-10">
             <p className="text-sm font-medium tracking-[0.02em] text-mint">03 · Alur kerja</p>
             <h2 className="mt-5 max-w-3xl text-[clamp(2rem,3.89vw,3.5rem)] font-book leading-[1.02] tracking-[-0.02em]">
-              Empat langkah dari unggahan{" "}
-              <span className="text-muted">ke video iklan AI.</span>
+              Empat langkah dari laporan pencairan{" "}
+              <span className="text-muted">ke harga aman dan video iklan.</span>
             </h2>
 
             <ol className="mt-12 overflow-hidden rounded-[32px] bg-surface ring-1 ring-white/10">
@@ -550,11 +550,11 @@ export default function LandingPage() {
                 id="cta-heading"
                 className="mx-auto mt-6 max-w-3xl text-[clamp(2.2rem,4.8vw,4rem)] font-light leading-[1.04] tracking-[-0.02em]"
               >
-                Mulai dari satu file settlement.{" "}
-                <span className="text-muted">Lihat guardrail-nya bekerja.</span>
+                Mulai dari satu laporan pencairan.{" "}
+                <span className="text-muted">Lihat produk mana yang benar-benar untung.</span>
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-lg leading-[1.5] text-muted">
-                Data simulasi demo sudah tersedia di dalam dashboard — tanpa perlu menyiapkan file
+                Data simulasi demo sudah tersedia di dalam dasbor — tanpa perlu menyiapkan file
                 apa pun.
               </p>
               <div className="mt-10 flex justify-center">
@@ -577,11 +577,11 @@ export default function LandingPage() {
           <div className="flex items-center gap-4">
             <LabaLoopLogo className="h-9 w-auto text-white" />
             <span className="hidden text-sm font-nav text-muted-2 sm:inline">
-              Settlement → Studio Iklan AI
+              Cek untung sebelum live
             </span>
           </div>
           <p className="text-sm font-nav text-muted-2">
-            © 2026 LabaLoop · Semua angka dihitung deterministik
+            © 2026 LabaLoop · Semua angka dihitung otomatis dengan rumus yang jelas
           </p>
         </div>
       </footer>

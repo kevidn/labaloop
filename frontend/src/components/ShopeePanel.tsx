@@ -67,7 +67,7 @@ export default function ShopeePanel({
       setStatus(data);
       setStatusError(null);
     } catch (err) {
-      setStatusError(err instanceof Error ? err.message : "Gagal memuat status Shopee.");
+      setStatusError(err instanceof Error ? err.message : "Gagal memuat status toko Shopee.");
     } finally {
       setStatusLoading(false);
     }
@@ -120,9 +120,9 @@ export default function ShopeePanel({
       setCatalogResult(result);
       setBanner({
         tone: result.mapped > 0 ? "success" : "info",
-        text: `Katalog Shopee ditarik: ${result.items_scanned} item dipindai, ${result.mapped} SKU lokal terpetakan.` +
+        text: `Katalog Shopee ditarik: ${result.items_scanned} produk dicek, ${result.mapped} produk berhasil dicocokkan.` +
           (result.unmatched_skus.length > 0
-            ? ` SKU belum cocok: ${result.unmatched_skus.slice(0, 8).join(", ")}${result.unmatched_skus.length > 8 ? ", …" : ""}.`
+            ? ` Produk belum cocok: ${result.unmatched_skus.slice(0, 8).join(", ")}${result.unmatched_skus.length > 8 ? ", …" : ""}.`
             : ""),
       });
       await loadProducts();
@@ -143,7 +143,7 @@ export default function ShopeePanel({
     try {
       await disconnectShopee();
       setCatalogResult(null);
-      setBanner({ tone: "info", text: "Toko Shopee telah diputuskan dari akun ini." });
+      setBanner({ tone: "info", text: "Toko Shopee sudah diputus dari akun ini." });
       await loadStatus();
     } catch (err) {
       setBanner({
@@ -168,7 +168,7 @@ export default function ShopeePanel({
       setImportResult(result);
       setBanner({
         tone: "success",
-        text: `Audit dari ${result.orders_scanned} order Shopee selesai: ${result.pending_proposals} proposal baru menunggu persetujuan.`,
+        text: `Pemeriksaan dari ${result.orders_scanned} pesanan Shopee selesai: ${result.pending_proposals} usulan baru menunggu persetujuan.`,
       });
     } catch (err) {
       setBanner({
@@ -183,7 +183,7 @@ export default function ShopeePanel({
   async function handleManualPush() {
     const price = Number(manualPrice);
     if (!manualSku) {
-      setBanner({ tone: "error", text: "Pilih SKU terlebih dahulu." });
+      setBanner({ tone: "error", text: "Pilih produk terlebih dahulu." });
       return;
     }
     if (!Number.isFinite(price) || price <= 0) {
@@ -251,8 +251,8 @@ export default function ShopeePanel({
               <h2 className="text-base font-bold text-slate-900">Status Koneksi Toko</h2>
               <p className="text-xs text-slate-500">
                 {status?.demo
-                  ? "Mode demo · data simulasi lokal tanpa kredensial Shopee"
-                  : "OAuth resmi Shopee Open Platform · token disimpan aman di server"}
+                  ? "Mode demo · pakai data simulasi di komputer ini, tanpa kunci akses Shopee"
+                  : "Terhubung resmi lewat Shopee Open Platform · kunci akses disimpan aman di server"}
               </p>
             </div>
           </div>
@@ -299,18 +299,18 @@ export default function ShopeePanel({
               <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800">
                 <p className="font-semibold">Mode Demo Shopee aktif.</p>
                 <p className="mt-1">
-                  Kredensial Shopee Open Platform belum diisi, jadi katalog, penjualan, dan
-                  perubahan harga memakai data simulasi lokal. Isi{" "}
+                  Kunci akses Shopee belum diisi, jadi katalog, penjualan, dan perubahan harga
+                  memakai data simulasi di komputer ini. Isi{" "}
                   <code className="rounded bg-sky-100 px-1">SHOPEE_PARTNER_ID</code> dan{" "}
                   <code className="rounded bg-sky-100 px-1">SHOPEE_PARTNER_KEY</code> di{" "}
-                  <code className="rounded bg-sky-100 px-1">frontend/.env</code> untuk beralih ke
-                  API Shopee sungguhan.
+                  <code className="rounded bg-sky-100 px-1">frontend/.env</code> untuk terhubung
+                  ke API Shopee asli.
                 </p>
               </div>
             ) : null}
             {!configured ? (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                <p className="font-semibold">Integrasi Shopee belum dikonfigurasi.</p>
+                <p className="font-semibold">Koneksi Shopee belum diatur.</p>
                 <p className="mt-1">
                   Isi variabel berikut di <code className="rounded bg-amber-100 px-1">frontend/.env</code>{" "}
                   lalu restart server:
@@ -332,11 +332,11 @@ export default function ShopeePanel({
                   <dd className="mt-0.5 font-semibold text-slate-800">{status.shop_name || "-"}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Shop ID</dt>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">ID Toko</dt>
                   <dd className="mt-0.5 font-mono text-xs font-semibold text-slate-800">{status.shop_id}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Region</dt>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Wilayah</dt>
                   <dd className="mt-0.5 font-semibold text-slate-800">{status.region || "-"}</dd>
                 </div>
                 <div>
@@ -346,7 +346,7 @@ export default function ShopeePanel({
                 <div className="sm:col-span-2 lg:col-span-4">
                   <dt className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <Clock className="h-3 w-3" aria-hidden />
-                    Token akses berlaku sampai
+                    Akses berlaku sampai
                   </dt>
                   <dd className="mt-0.5 text-xs font-medium text-slate-700">
                     {formatDateTime(status.expires_at)} (diperbarui otomatis saat dibutuhkan)
@@ -355,11 +355,11 @@ export default function ShopeePanel({
               </dl>
             ) : (
               <p className="text-sm text-slate-600">
-                Hubungkan toko untuk menarik katalog, mengirim harga, dan mengaudit
+                Hubungkan toko untuk menarik katalog, mengirim harga, dan memeriksa
                 penjualan Shopee.{" "}
                 {status.demo
-                  ? "Toko demo akan langsung terhubung tanpa otorisasi."
-                  : "Anda akan diarahkan ke halaman otorisasi Shopee."}
+                  ? "Toko demo akan langsung terhubung tanpa perlu izin tambahan."
+                  : "Anda akan diarahkan ke halaman izin Shopee."}
               </p>
             )}
 
@@ -377,7 +377,7 @@ export default function ShopeePanel({
                     ) : (
                       <RefreshCw className="h-4 w-4" aria-hidden />
                     )}
-                    Tarik Katalog &amp; Petakan SKU
+                    Tarik Katalog &amp; Cocokkan Produk
                   </button>
                   <button
                     type="button"
@@ -414,12 +414,12 @@ export default function ShopeePanel({
 
             {status.redirect_url && !status.demo ? (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-                <p className="font-semibold text-slate-700">Redirect URL untuk Shopee Open Platform</p>
+                <p className="font-semibold text-slate-700">Alamat Redirect untuk Shopee Open Platform</p>
                 <code className="mt-1 block break-all rounded bg-white px-2 py-1.5 text-[11px] text-slate-700">
                   {status.redirect_url}
                 </code>
                 <p className="mt-1.5">
-                  Daftarkan URL ini sebagai Redirect URL aplikasi di konsol Shopee Partner
+                  Daftarkan alamat ini sebagai Redirect URL aplikasi di konsol Shopee Partner
                   (samakan dengan <code>NEXT_PUBLIC_APP_URL</code> / <code>SHOPEE_REDIRECT_URL</code>).
                 </p>
               </div>
@@ -429,10 +429,10 @@ export default function ShopeePanel({
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-900">
                 <p className="flex items-center gap-1.5 font-semibold">
                   <PackageSearch className="h-4 w-4" aria-hidden />
-                  Hasil pemetaan katalog
+                  Hasil pencocokan katalog
                 </p>
                 <p className="mt-1 text-xs text-emerald-800">
-                  {catalogResult.items_scanned} item Shopee dipindai · {catalogResult.mapped} SKU lokal dipetakan.
+                  {catalogResult.items_scanned} produk Shopee dicek · {catalogResult.mapped} produk berhasil dicocokkan.
                 </p>
                 {catalogResult.unmatched_skus.length > 0 ? (
                   <p className="mt-1 text-xs text-emerald-800">
@@ -452,9 +452,9 @@ export default function ShopeePanel({
             <ShoppingBag className="h-5 w-5" aria-hidden />
           </span>
           <div>
-            <h2 className="text-base font-bold text-slate-900">Tarik Penjualan &amp; Audit</h2>
+            <h2 className="text-base font-bold text-slate-900">Tarik Penjualan &amp; Cek Laba</h2>
             <p className="text-xs text-slate-500">
-              Order COMPLETED Shopee diubah menjadi baris settlement lalu diaudit deterministik.
+              Pesanan Shopee yang sudah selesai diubah menjadi laporan penjualan, lalu dicek untungnya secara otomatis.
             </p>
           </div>
         </div>
@@ -473,7 +473,7 @@ export default function ShopeePanel({
             </select>
           </label>
           <label className="block text-sm">
-            <span className="font-medium text-slate-700">Biaya standar marketplace (%)</span>
+            <span className="font-medium text-slate-700">Komisi standar marketplace (%)</span>
             <input
               type="number"
               min={0}
@@ -498,23 +498,23 @@ export default function ShopeePanel({
             ) : (
               <ArrowRight className="h-4 w-4" aria-hidden />
             )}
-            Tarik &amp; Audit Penjualan
+            Tarik &amp; Cek Laba
           </button>
           {!connected ? (
             <span className="text-xs text-slate-500">Hubungkan toko Shopee terlebih dahulu.</span>
           ) : (
-            <span className="text-xs text-slate-500">Maksimal 40 order terbaru per penarikan.</span>
+            <span className="text-xs text-slate-500">Maksimal 40 pesanan terbaru setiap penarikan.</span>
           )}
         </div>
 
         {importResult ? (
           <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
             <p className="text-sm font-semibold text-emerald-900">
-              Audit batch #{importResult.batch_id} selesai dari {importResult.orders_scanned} order {importResult.shop_name}
+              Pemeriksaan laporan #{importResult.batch_id} selesai dari {importResult.orders_scanned} pesanan {importResult.shop_name}
             </p>
             <div className="mt-3 grid gap-2 text-xs sm:grid-cols-4">
               <div className="rounded-lg bg-white/80 p-2.5">
-                <p className="text-slate-500">GMV</p>
+                <p className="text-slate-500">Total Omzet</p>
                 <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-900">
                   {formatRupiah(importResult.summary.total_gmv)}
                 </p>
@@ -532,7 +532,7 @@ export default function ShopeePanel({
                 </p>
               </div>
               <div className="rounded-lg bg-white/80 p-2.5">
-                <p className="text-slate-500">Proposal baru</p>
+                <p className="text-slate-500">Usulan baru</p>
                 <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-900">
                   {importResult.pending_proposals}
                 </p>
@@ -540,7 +540,7 @@ export default function ShopeePanel({
             </div>
             {importResult.unknown_skus.length > 0 ? (
               <p className="mt-2 text-xs text-amber-800">
-                SKU tidak dikenal (dilewati): {importResult.unknown_skus.join(", ")}
+                Produk belum terdaftar (dilewati): {importResult.unknown_skus.join(", ")}
               </p>
             ) : null}
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
@@ -554,7 +554,7 @@ export default function ShopeePanel({
                 href="/hitl"
                 className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-emerald-700 hover:bg-emerald-50"
               >
-                Buka Approval Center
+                Lihat Usulan
               </Link>
             </div>
           </div>
@@ -568,17 +568,17 @@ export default function ShopeePanel({
             <Send className="h-5 w-5" aria-hidden />
           </span>
           <div>
-            <h2 className="text-base font-bold text-slate-900">Kirim Harga Manual ke Shopee</h2>
+            <h2 className="text-base font-bold text-slate-900">Ubah Harga di Shopee</h2>
             <p className="text-xs text-slate-500">
-              Perbarui harga listing untuk SKU yang sudah dipetakan lewat tarik katalog.
-              Untuk alur aman, gunakan centang sinkron Shopee saat Approve di Approval Center.
+              Perbarui harga di lapak Shopee untuk produk yang sudah dicocokkan.
+              Untuk cara yang lebih aman, centang pilihan ikut perbarui harga Shopee saat menyetujui usulan di Halaman Persetujuan.
             </p>
           </div>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
           <label className="block text-sm">
-            <span className="font-medium text-slate-700">SKU produk</span>
+            <span className="font-medium text-slate-700">Produk</span>
             <select
               value={manualSku}
               onChange={(event) => chooseSku(event.target.value)}
@@ -621,7 +621,7 @@ export default function ShopeePanel({
 
         {selectedProduct ? (
           <p className="mt-2.5 text-xs text-slate-500">
-            Harga lokal saat ini {formatRupiah(selectedProduct.current_price)} · floor price{" "}
+            Harga di toko {formatRupiah(selectedProduct.current_price)} · harga batas aman{" "}
             {formatRupiah(selectedProduct.floor_price)} · stok {selectedProduct.stock}
           </p>
         ) : null}

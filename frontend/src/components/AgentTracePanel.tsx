@@ -29,6 +29,17 @@ function statusTone(status: string): string {
   return "border-emerald-200 bg-emerald-50 text-emerald-700";
 }
 
+function toolLabel(tool: string): string {
+  const labels: Record<string, string> = {
+    get_products_by_skus: "Cek modal & stok produk",
+    get_margin_healthy_companions: "Cari produk pendamping untuk paket hemat",
+    create_hitl_proposal: "Simpan usulan untuk persetujuan",
+    get_pending_proposals: "Cek usulan yang menunggu",
+    sync_internal_web_item: "Perbarui situs web toko",
+  };
+  return labels[tool] ?? statusLabel(tool);
+}
+
 function actorIcon(actor: string) {
   if (actor === "DETERMINISTIC_ENGINE") return <Calculator className="h-4 w-4" aria-hidden />;
   if (actor === "ADK_MCP_TOOL") return <Wrench className="h-4 w-4" aria-hidden />;
@@ -44,9 +55,9 @@ export default function AgentTracePanel({ trace, loading = false }: AgentTracePa
     <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">Jejak Agen AI</h2>
+          <h2 className="text-sm font-semibold text-slate-900">Langkah Pemeriksaan</h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Transparansi langkah agen &amp; pemanggilan tool MCP
+            Lihat apa yang dilakukan sistem, langkah demi langkah
           </p>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
@@ -65,12 +76,12 @@ export default function AgentTracePanel({ trace, loading = false }: AgentTracePa
           <div className="h-14 animate-pulse rounded-xl bg-slate-100" />
           <div className="h-14 animate-pulse rounded-xl bg-slate-100" />
           <p className="pt-1 text-xs text-slate-500">
-            Menjalankan audit deterministik dan agen AI (maks. 20 detik, lalu fallback otomatis).
+            Sedang memeriksa laporan dan meminta saran asisten AI (maks. 20 detik, lalu pakai saran cadangan).
           </p>
         </div>
       ) : trace.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-xs text-slate-500">
-          Belum ada eksekusi agen. Unggah settlement atau jalankan data simulasi demo.
+          Belum ada pemeriksaan. Unggah laporan pencairan atau pakai data simulasi demo.
         </div>
       ) : (
         <ol className="mt-4 space-y-3">
@@ -104,9 +115,11 @@ export default function AgentTracePanel({ trace, loading = false }: AgentTracePa
                     </span>
                   </div>
                   <p className="mt-1 break-words text-sm font-medium text-slate-800">
-                    {step.tool ? step.tool : statusLabel(step.action || step.actor)}
+                    {step.tool ? toolLabel(step.tool) : statusLabel(step.action || step.actor)}
                   </p>
-                  {step.tool && step.action ? (
+                  {step.tool ? (
+                    <p className="text-xs text-slate-400">{step.tool}</p>
+                  ) : step.action ? (
                     <p className="text-xs text-slate-500">{statusLabel(step.action)}</p>
                   ) : null}
                   {step.args && Object.keys(step.args).length > 0 ? (

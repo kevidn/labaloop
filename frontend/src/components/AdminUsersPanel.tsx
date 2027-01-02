@@ -68,12 +68,12 @@ export default function AdminUsersPanel({ currentUserId }: { currentUserId: stri
       setUsers((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       setBanner({
         tone: "success",
-        text: `${updated.email || updated.full_name} sekarang berperan sebagai ${updated.role}.`,
+        text: `${updated.email || updated.full_name} sekarang menjadi ${updated.role === "admin" ? "Admin" : "Pengguna biasa"}.`,
       });
     } catch (err) {
       setBanner({
         tone: "error",
-        text: err instanceof Error ? err.message : "Gagal memperbarui role pengguna.",
+        text: err instanceof Error ? err.message : "Gagal memperbarui peran pengguna.",
       });
     } finally {
       setBusyId(null);
@@ -85,7 +85,7 @@ export default function AdminUsersPanel({ currentUserId }: { currentUserId: stri
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard label="Total pengguna" value={counts.total} icon={<Users className="h-4 w-4" aria-hidden />} />
         <StatCard label="Admin" value={counts.admins} icon={<ShieldCheck className="h-4 w-4" aria-hidden />} />
-        <StatCard label="User biasa" value={counts.regular} icon={<UserRound className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Pengguna biasa" value={counts.regular} icon={<UserRound className="h-4 w-4" aria-hidden />} />
       </div>
 
       {banner ? (
@@ -148,7 +148,7 @@ export default function AdminUsersPanel({ currentUserId }: { currentUserId: stri
               <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-5 py-3">Pengguna</th>
-                  <th className="px-5 py-3">Role</th>
+                  <th className="px-5 py-3">Peran</th>
                   <th className="px-5 py-3">Terdaftar</th>
                   <th className="px-5 py-3 text-right">Aksi</th>
                 </tr>
@@ -183,7 +183,7 @@ export default function AdminUsersPanel({ currentUserId }: { currentUserId: stri
                           ) : (
                             <UserRound className="h-3 w-3" aria-hidden />
                           )}
-                          {user.role === "admin" ? "Admin" : "User"}
+                          {user.role === "admin" ? "Admin" : "Pengguna"}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-5 py-3 text-xs text-slate-500">
@@ -194,7 +194,7 @@ export default function AdminUsersPanel({ currentUserId }: { currentUserId: stri
                           type="button"
                           onClick={() => handleToggleRole(user)}
                           disabled={busy || isSelf}
-                          title={isSelf ? "Role akun sendiri tidak dapat diubah" : undefined}
+                          title={isSelf ? "Peran akun sendiri tidak dapat diubah" : undefined}
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                             user.role === "admin"
                               ? "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
@@ -202,7 +202,7 @@ export default function AdminUsersPanel({ currentUserId }: { currentUserId: stri
                           }`}
                         >
                           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
-                          {user.role === "admin" ? "Jadikan User" : "Jadikan Admin"}
+                          {user.role === "admin" ? "Jadikan Pengguna" : "Jadikan Admin"}
                         </button>
                       </td>
                     </tr>

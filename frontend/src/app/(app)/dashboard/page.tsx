@@ -131,7 +131,7 @@ export default function DashboardPage() {
   function handleLoadDemo() {
     setUseDemo(true);
     setFile(null);
-    setNotice("Data simulasi demo dimuat: 5 SKU (3 MARGIN SEHAT, 2 MARGIN TIDAK SEHAT). Tekan Jalankan Audit.");
+    setNotice("Data simulasi demo dimuat: 5 produk (3 Margin Sehat, 2 Margin Tidak Sehat). Tekan Jalankan Pemeriksaan.");
     setError(null);
   }
 
@@ -150,12 +150,12 @@ export default function DashboardPage() {
 
   async function handleRunAudit() {
     if (!useDemo && !file) {
-      setError("Unggah file settlement (.csv/.json) atau muat data simulasi demo terlebih dahulu.");
+      setError("Unggah laporan pencairan (.csv/.json) atau muat data simulasi demo terlebih dahulu.");
       return;
     }
     const fee = Number(feePercent);
     if (!Number.isFinite(fee) || fee < 0 || fee >= 100) {
-      setError("Tarif komisi standar harus di antara 0% dan 100% (contoh 8.5).");
+      setError("Tarif komisi standar harus di antara 0% dan 100% (contoh 8,5).");
       return;
     }
     setRunning(true);
@@ -192,10 +192,10 @@ export default function DashboardPage() {
       });
       const unhealthyCount = result.items.filter((item) => item.status === "MARGIN_TIDAK_SEHAT").length;
       setNotice(
-        `Audit batch #${result.batch_id} selesai: ${result.items.length} SKU teraudit, ${unhealthyCount} SKU MARGIN TIDAK SEHAT, ${result.pending_proposals} brief video iklan AI menunggu persetujuan.`,
+        `Pemeriksaan batch #${result.batch_id} selesai: ${result.items.length} produk diperiksa, ${unhealthyCount} produk Margin Tidak Sehat, ${result.pending_proposals} usulan menunggu persetujuan.`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Audit gagal dijalankan.");
+      setError(err instanceof Error ? err.message : "Pemeriksaan gagal dijalankan.");
     } finally {
       setRunning(false);
     }
@@ -232,7 +232,7 @@ export default function DashboardPage() {
       return;
     }
     if (!Number.isFinite(hppBase) || hppBase < 0 || !Number.isFinite(currentPrice) || currentPrice <= 0 || !Number.isFinite(floorPrice) || floorPrice <= 0 || !Number.isFinite(stock) || stock < 0) {
-      setUnknownError("Pastikan HPP, harga jual, floor price, dan stok bernilai valid.");
+      setUnknownError("Pastikan modal, harga jual, harga batas aman, dan stok bernilai valid.");
       return;
     }
     setUnknownSaving(true);
@@ -250,9 +250,9 @@ export default function DashboardPage() {
       setUnknownSkus((prev) => prev.filter((sku) => sku !== unknownTarget));
       setUnknownTarget(null);
       setUnknownForm(EMPTY_UNKNOWN_FORM);
-      setNotice(`SKU ${unknownTarget} berhasil ditambahkan. Jalankan ulang audit agar SKU ini ikut dikalibrasi.`);
+      setNotice(`Produk ${unknownTarget} berhasil ditambahkan. Jalankan ulang pemeriksaan agar produk ini ikut dihitung.`);
     } catch (err) {
-      setUnknownError(err instanceof Error ? err.message : "Gagal menambahkan SKU.");
+      setUnknownError(err instanceof Error ? err.message : "Gagal menambahkan produk.");
     } finally {
       setUnknownSaving(false);
     }
@@ -278,14 +278,14 @@ export default function DashboardPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-700">
-            Audit Margin & Generate Video Iklan AI
+            Periksa Laba &amp; Buat Video Iklan
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Dashboard Keuangan Toko
+            Dasbor Toko
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-            Audit deterministik menemukan SKU yang bocor biaya, lalu mesin menyiapkan brief
-            generate video iklan AI untuk menambah omzet.
+            Sistem memeriksa laporan pencairan, menunjukkan produk yang diam-diam rugi, lalu
+            menyiapkan saran harga aman dan naskah video iklan AI.
           </p>
         </div>
         <div className="flex flex-col items-start gap-2.5 sm:items-end">
@@ -295,12 +295,12 @@ export default function DashboardPage() {
               {loadingInitial ? "…" : `${products.length} produk`}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1">
-              {latest ? `Batch #${latest.id} · ${latest.channel}` : "Belum ada audit"}
+              {latest ? `Pemeriksaan #${latest.id} · ${latest.channel}` : "Belum ada pemeriksaan"}
             </span>
             {pendingCount > 0 ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-700">
                 <Flame className="h-3 w-3" aria-hidden />
-                {pendingCount} brief menunggu
+                {pendingCount} usulan menunggu
               </span>
             ) : null}
           </div>
@@ -309,7 +309,7 @@ export default function DashboardPage() {
             className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 shadow-sm transition hover:bg-amber-100"
           >
             <Flame className="h-4 w-4" aria-hidden />
-            Approval Center
+            Halaman Persetujuan
             {pendingCount > 0 ? (
               <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[11px] font-bold text-white">
                 {pendingCount}
@@ -403,7 +403,7 @@ export default function DashboardPage() {
             ) : (
               <Play className="h-4 w-4" aria-hidden />
             )}
-            {running ? "Menjalankan audit…" : "Jalankan Audit"}
+            {running ? "Memeriksa…" : "Jalankan Pemeriksaan"}
           </button>
         </div>
 
@@ -424,32 +424,32 @@ export default function DashboardPage() {
       {/* KPI cards */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          label="Total GMV"
+          label="Total Omzet"
           value={loadingInitial ? "…" : formatRupiah(latest?.total_gmv ?? 0)}
-          hint={latest ? `Batch #${latest.id} · ${latest.channel}` : "Belum ada batch audit"}
+          hint={latest ? `Pemeriksaan #${latest.id} · ${latest.channel}` : "Belum ada pemeriksaan"}
           icon={<Wallet className="h-5 w-5" aria-hidden />}
           tone="blue"
         />
         <KpiCard
           label="Total Selisih Biaya"
           value={loadingInitial ? "…" : formatRupiah(latest?.total_cash_leak ?? 0)}
-          hint="Kelebihan komisi, selisih ongkir, dan biaya retur"
+          hint="Komisi berlebih, selisih ongkir, dan biaya retur"
           icon={<TrendingDown className="h-5 w-5" aria-hidden />}
           tone="orange"
         />
         <KpiCard
-          label="Total Laba Bersih Riil"
+          label="Laba Bersih Sebenarnya"
           value={loadingInitial ? "…" : formatRupiah(latest?.total_net_profit ?? 0)}
-          hint="Setelah HPP, komisi aktual, ongkir & retur"
+          hint="Setelah modal, komisi aktual, ongkir & retur"
           icon={<TrendingUp className="h-5 w-5" aria-hidden />}
           tone="emerald"
         />
         <KpiCard
-          label="SKU MARGIN TIDAK SEHAT"
+          label="Produk Margin Tidak Sehat"
           value={loadingInitial ? "…" : String(summary?.unhealthy_margin_count ?? 0)}
           hint={
             summary
-              ? `${summary.pending_hitl_count} brief video iklan AI menunggu persetujuan`
+              ? `${summary.pending_hitl_count} usulan menunggu persetujuan`
               : "Belum ada data"
           }
           icon={<Flame className="h-5 w-5" aria-hidden />}
@@ -462,10 +462,10 @@ export default function DashboardPage() {
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">Rincian Audit Per SKU</h2>
+              <h2 className="text-base font-semibold text-slate-900">Rincian Per Produk</h2>
               {latestMeta ? (
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Batch #{latestMeta.batch_id} · {latestMeta.channel} · {latestMeta.filename}
+                  Pemeriksaan #{latestMeta.batch_id} · {latestMeta.channel} · {latestMeta.filename}
                   {latestMeta.created_at ? ` · ${formatDateTime(latestMeta.created_at)}` : ""}
                 </p>
               ) : null}
@@ -478,10 +478,10 @@ export default function DashboardPage() {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-amber-900">
-                    {unknownSkus.length} SKU tidak dikenal (SKU_TIDAK_DIKENAL)
+                    {unknownSkus.length} produk belum terdaftar
                   </p>
                   <p className="mt-0.5 text-xs text-amber-800">
-                    SKU ini dikecualikan dari kalibrasi otomatis. Tambahkan ke master produk lalu jalankan ulang audit.
+                    Produk ini belum ada di daftar produk Anda, jadi dilewati dari pemeriksaan. Tambahkan dulu, lalu jalankan ulang pemeriksaan.
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {unknownSkus.map((sku) => (
@@ -509,7 +509,7 @@ export default function DashboardPage() {
               {unknownTarget ? (
                 <div className="mt-3 rounded-xl border border-amber-200 bg-white p-3">
                   <p className="text-xs font-semibold text-slate-700">
-                    Tambah SKU cepat: <span className="font-mono">{unknownTarget}</span>
+                    Tambah produk cepat: <span className="font-mono">{unknownTarget}</span>
                   </p>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     <input
@@ -521,7 +521,7 @@ export default function DashboardPage() {
                     />
                     <input
                       type="number"
-                      placeholder="HPP dasar (Rp)"
+                      placeholder="Modal / HPP dasar (Rp)"
                       value={unknownForm.hpp_base}
                       onChange={(event) => setUnknownForm({ ...unknownForm, hpp_base: event.target.value })}
                       className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm outline-none focus:border-emerald-500"
@@ -535,7 +535,7 @@ export default function DashboardPage() {
                     />
                     <input
                       type="number"
-                      placeholder="Floor price (Rp)"
+                      placeholder="Harga batas aman (Rp)"
                       value={unknownForm.floor_price}
                       onChange={(event) => setUnknownForm({ ...unknownForm, floor_price: event.target.value })}
                       className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm outline-none focus:border-emerald-500"
@@ -555,7 +555,7 @@ export default function DashboardPage() {
                         className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60"
                       >
                         {unknownSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
-                        Simpan SKU
+                        Simpan Produk
                       </button>
                       <button
                         type="button"
@@ -579,10 +579,10 @@ export default function DashboardPage() {
           <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <BadgePercent className="h-4 w-4 text-emerald-600" aria-hidden />
-              Simulasi Diskon Aman
+              Cek Diskon Aman
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Cek cepat: apakah diskon masih di atas floor price?
+              Mau kasih diskon? Cek dulu apakah harga masih di atas harga batas aman.
             </p>
             <div className="mt-3 space-y-2.5">
               <select
@@ -638,12 +638,12 @@ export default function DashboardPage() {
                     ) : (
                       <AlertTriangle className="h-4 w-4" aria-hidden />
                     )}
-                    {discountResult.is_safe ? "Aman di atas floor price" : "Melanggar floor price!"}
+                    {discountResult.is_safe ? "Aman, masih di atas harga batas" : "Terlalu murah! Melewati harga batas aman"}
                   </p>
                   <div className="mt-1.5 grid grid-cols-2 gap-1">
                     <span className="opacity-70">Harga setelah diskon</span>
                     <span className="text-right font-semibold">{formatRupiah(discountResult.discounted_price)}</span>
-                    <span className="opacity-70">Floor price</span>
+                    <span className="opacity-70">Harga batas aman</span>
                     <span className="text-right font-semibold">{formatRupiah(discountResult.floor_price)}</span>
                   </div>
                   {discountResult.margin_warning ? (
@@ -681,7 +681,7 @@ export default function DashboardPage() {
                         : "bg-emerald-100 text-emerald-700"
                     }`}
                   >
-                    {selectedItem.status === "MARGIN_TIDAK_SEHAT" ? "MARGIN TIDAK SEHAT" : "MARGIN SEHAT"}
+                    {selectedItem.status === "MARGIN_TIDAK_SEHAT" ? "Margin Tidak Sehat" : "Margin Sehat"}
                   </span>
                 </div>
                 <p className="mt-0.5 text-sm text-slate-500">{selectedItem.name || "-"}</p>
@@ -698,15 +698,15 @@ export default function DashboardPage() {
 
             <div className="space-y-4 p-5">
               <div className="grid gap-2.5 sm:grid-cols-3">
-                <MetricTile label="Qty" value={`${selectedItem.qty} pcs`} />
-                <MetricTile label="GMV" value={formatRupiah(selectedItem.gross_sales)} />
-                <MetricTile label="HPP Dasar / unit" value={formatRupiah(selectedItem.hpp_base ?? 0)} />
-                <MetricTile label="Komisi aktual" value={formatRupiah(selectedItem.platform_fee_actual)} />
-                <MetricTile label="Komisi ekspektasi" value={formatRupiah(selectedItem.platform_fee_expected)} />
+                <MetricTile label="Jumlah" value={`${selectedItem.qty} pcs`} />
+                <MetricTile label="Total Omzet" value={formatRupiah(selectedItem.gross_sales)} />
+                <MetricTile label="Modal per unit" value={formatRupiah(selectedItem.hpp_base ?? 0)} />
+                <MetricTile label="Komisi dipotong" value={formatRupiah(selectedItem.platform_fee_actual)} />
+                <MetricTile label="Komisi seharusnya" value={formatRupiah(selectedItem.platform_fee_expected)} />
                 <MetricTile label="Selisih biaya" value={formatRupiah(selectedItem.cash_leak)} tone="orange" />
-                <MetricTile label="Laba bersih riil" value={formatRupiah(selectedItem.net_profit)} tone={selectedItem.net_profit <= 0 ? "rose" : "emerald"} />
-                <MetricTile label="Margin bersih" value={formatPercent(selectedItem.margin_pct)} tone={selectedItem.margin_pct < 5 ? "rose" : "emerald"} />
-                <MetricTile label="HPP efektif pasca-audit" value={formatRupiah(selectedItem.hpp_effective ?? 0)} />
+                <MetricTile label="Laba bersih sebenarnya" value={formatRupiah(selectedItem.net_profit)} tone={selectedItem.net_profit <= 0 ? "rose" : "emerald"} />
+                <MetricTile label="Sisa untung" value={formatPercent(selectedItem.margin_pct)} tone={selectedItem.margin_pct < 5 ? "rose" : "emerald"} />
+                <MetricTile label="Modal setelah biaya" value={formatRupiah(selectedItem.hpp_effective ?? 0)} />
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600">
@@ -716,15 +716,15 @@ export default function DashboardPage() {
                 {formatRupiah(Math.max(0, selectedItem.return_cost))} ={" "}
                 <span className="font-semibold text-orange-700">{formatRupiah(selectedItem.cash_leak)}</span>.
                 {selectedItem.status === "MARGIN_TIDAK_SEHAT"
-                  ? " Laba bersih ≤ Rp0 atau margin bersih < 5% membuat SKU ini berstatus MARGIN TIDAK SEHAT."
-                  : " SKU ini masih menghasilkan laba sehat."}
+                  ? " Produk ini ditandai Margin Tidak Sehat karena laba bersihnya minus atau sisa untungnya di bawah 5%."
+                  : " Produk ini masih menghasilkan laba sehat."}
               </div>
 
               {selectedProposal ? (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm">
                     <span className="font-semibold text-emerald-900">
-                      Rekomendasi Agen · Floor price {formatRupiah(selectedProposal.old_floor_price)} →{" "}
+                      Saran Asisten AI · Harga batas aman {formatRupiah(selectedProposal.old_floor_price)} →{" "}
                       <span className="text-base">{formatRupiah(selectedProposal.proposed_floor_price)}</span>
                     </span>
                     <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
@@ -733,12 +733,12 @@ export default function DashboardPage() {
                   </div>
                   <RecommendationBlock
                     icon={<Package className="h-3.5 w-3.5 text-emerald-600" aria-hidden />}
-                    title="Paket Bundling"
+                    title="Paket Hemat"
                     text={selectedProposal.proposed_bundle || "-"}
                   />
                   <RecommendationBlock
                     icon={<Clapperboard className="h-3.5 w-3.5 text-emerald-600" aria-hidden />}
-                    title="Brief Generate Video Iklan AI"
+                    title="Naskah Video Iklan AI"
                     text={selectedProposal.live_talking_points || "-"}
                   />
                   <Link
@@ -746,17 +746,17 @@ export default function DashboardPage() {
                     className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
                   >
                     <Eye className="h-4 w-4" aria-hidden />
-                    Tinjau di Approval Center
+                    Tinjau di Halaman Persetujuan
                     <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                 </div>
               ) : selectedItem.status === "MARGIN_TIDAK_SEHAT" ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-800">
-                  Rekomendasi agen belum tersedia untuk SKU ini. Jalankan ulang audit agar agen/fallback membuat brief video iklan AI.
+                  Saran untuk produk ini belum tersedia. Jalankan ulang pemeriksaan agar sistem membuatkan saran harga dan naskah video.
                 </div>
               ) : (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
-                  SKU ini tergolong MARGIN SEHAT dan tidak memerlukan proposal kalibrasi. Floor price aman indikatif:{" "}
+                  Produk ini marginnya sehat dan tidak perlu diubah. Harga batas aman yang disarankan:{" "}
                   <span className="font-semibold">{formatRupiah(selectedItem.proposed_floor_price ?? 0)}</span>.
                 </div>
               )}
