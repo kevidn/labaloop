@@ -175,23 +175,23 @@ export default function LandingPage() {
             <div>
               <p className="animate-fade-up flex items-center gap-2.5 text-sm font-medium tracking-[0.04em] text-mint">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden />
-                CLOSED-LOOP SETTLEMENT-TO-AD STUDIO
+                CEK UNTUNG SEBELUM LIVE
               </p>
               <h1
                 id="hero-heading"
                 className="animate-fade-up mt-7 text-[clamp(2.9rem,6.2vw,5.75rem)] font-light leading-[1.04] tracking-[-0.03em]"
                 style={{ animationDelay: "80ms" }}
               >
-                Ubah settlement kemarin{" "}
-                <span className="text-muted">jadi video iklan AI hari ini.</span>
+                Omzet live ramai,{" "}
+                <span className="text-muted">pastikan labanya juga nyata.</span>
               </h1>
               <p
                 className="animate-fade-up mt-7 max-w-xl text-lg leading-[1.5] text-muted"
                 style={{ animationDelay: "160ms" }}
               >
-                LabaLoop mengaudit laporan settlement secara deterministik, menemukan SKU dengan
-                margin tidak sehat, lalu menyiapkan brief generate video iklan AI agar harga tetap
-                di atas floor price — dengan persetujuan manusia.
+                Cek laporan pencairan marketplace tanpa ribet di Excel. LabaLoop bantu temukan
+                produk yang diam-diam rugi, siapkan batas diskon aman untuk tim live, dan buat draf
+                komplain—tinggal Anda setujui.
               </p>
               <div
                 className="animate-fade-up mt-10 flex flex-wrap items-center gap-3"
@@ -201,7 +201,7 @@ export default function LandingPage() {
                   href="/dashboard"
                   className="inline-flex h-14 items-center gap-2 rounded-full bg-white px-6 text-[17px] font-button text-black transition-colors duration-300 hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  Buka Dashboard
+                  Coba Demo
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
                 <a
@@ -242,7 +242,7 @@ export default function LandingPage() {
               >
                 <div className="flex items-center justify-between px-1 pb-4">
                   <span className="text-xs font-medium tracking-[0.02em] text-mint">
-                    studio iklan AI
+                    LabaLoop Agent
                   </span>
                   <span className="flex items-center gap-2 text-xs font-nav text-muted">
                     <span className="h-1.5 w-1.5 rounded-full bg-mint" />
@@ -306,7 +306,7 @@ export default function LandingPage() {
                             <span className="text-slate-500">{row.price}</span>
                             {unhealthy ? (
                               <span className="font-medium text-[#0D3A2D]">
-                                floor → Rp 61.500
+                                min. Rp 61.500
                               </span>
                             ) : (
                               <span className="text-slate-400">aman</span>
@@ -319,7 +319,7 @@ export default function LandingPage() {
 
                   <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-white">
                     <span className="text-xs font-nav text-slate-200">
-                      1 proposal HITL menunggu
+                      1 usulan butuh persetujuan
                     </span>
                     <span className="flex items-center gap-1.5 text-xs font-medium">
                       Tinjau <ArrowRight className="h-3.5 w-3.5" />
@@ -329,7 +329,7 @@ export default function LandingPage() {
 
                 <div className="hidden items-center justify-between px-1 pt-4 sm:flex">
                   <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-nav text-muted">
-                    Settlement → guardrail
+                    Settlement → harga aman
                   </span>
                   <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-nav text-muted">
                     HITL approved
