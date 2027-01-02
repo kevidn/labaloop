@@ -90,7 +90,10 @@ export default function LoginForm({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#041314] text-white">
+    <div
+      className="relative min-h-screen overflow-hidden bg-[#041314] text-white"
+      style={{ zoom: 0.8 }}
+    >
       <div
         className="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl"
         aria-hidden
