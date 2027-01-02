@@ -91,7 +91,7 @@ export default function LoginForm({
 
   return (
     <div
-      className="relative min-h-screen overflow-hidden bg-[#041314] text-white"
+      className="relative min-h-[125vh] overflow-hidden bg-[#041314] text-white"
       style={{ zoom: 0.8 }}
     >
       <div
@@ -103,7 +103,7 @@ export default function LoginForm({
         aria-hidden
       />
 
-      <div className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
+      <div className="relative mx-auto grid min-h-[125vh] max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
         <section className="hidden flex-col justify-center lg:flex">
           <Link href="/" className="inline-flex w-fit items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
