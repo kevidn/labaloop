@@ -814,14 +814,12 @@ function KpiCard({
   return (
     <div className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold tracking-wider text-slate-500">{label.toUpperCase()}</p>
-          <p className="text-[24px] font-semibold tracking-tight text-slate-900 mt-2 tabular-nums">{value}</p>
-        </div>
+        <p className="text-[11px] font-semibold tracking-wider text-slate-500">{label.toUpperCase()}</p>
         <span className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${iconClass}`}>
           {icon}
         </span>
       </div>
+      <p className="text-[24px] font-semibold tracking-tight text-slate-900 mt-2 tabular-nums">{value}</p>
       <p className="text-[12.5px] text-slate-500 mt-1.5" title={hint}>{hint}</p>
     </div>
   );

@@ -81,7 +81,7 @@ export default function Sidebar({ user }: { user: AuthUser }) {
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[240px] flex-col border-r border-slate-200/80 bg-white transition-transform duration-200 ease-out lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[240px] flex-col overflow-hidden border-r border-slate-200/80 bg-white transition-transform duration-200 ease-out lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Navigasi samping"
@@ -111,7 +111,7 @@ export default function Sidebar({ user }: { user: AuthUser }) {
         </div>
 
         <nav
-          className="flex-1 overflow-y-auto px-3 pt-1 pb-20 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
+          className="flex-1 overflow-hidden px-3 pt-1 pb-2"
           aria-label="Navigasi utama"
         >
           <p className="mt-5 mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
